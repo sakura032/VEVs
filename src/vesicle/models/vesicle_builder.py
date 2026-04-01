@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
+import pulp
+import yaml
 
 from .lipid import LIPID_LIBRARY, build_lipid_3d
 from .protein import Protein
@@ -43,6 +45,17 @@ from ..utils.placement import (
     apply_local_axis_angle_perturbation,
     generate_fibonacci_sphere,
 )
+
+
+# ====================== 背包算法优化配置文件加载 ======================
+CONFIG_PATH = Path("vesicle/config/optimization_config.yaml")
+
+def load_optimization_config() -> dict:
+    """加载优化配置文件（背包算法参数）"""
+    if not CONFIG_PATH.exists():
+        raise FileNotFoundError(f"优化配置文件不存在，请创建: {CONFIG_PATH}")
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 @dataclass
@@ -103,8 +116,8 @@ class VesicleBuilder:
 
     # `.top` 里蛋白分子名与 builder 输入名并不完全一致。
     # 这里统一维护 name -> moleculetype ，把builder输入名映射到实际要写入topol.top的分子类型名。
-    PROTEIN_MOLECULE_MAP = {"CD9": "CD9_0", "CD63": "CD63_0", "CD81": "CD81_0"}
-    PROTEIN_ITP_MAP = {"CD9": "CD9_0.itp", "CD63": "CD63_0.itp", "CD81": "CD81_0.itp"}
+    PROTEIN_MOLECULE_MAP = {"CD9": "CD9_0", "CD63": "CD63_0", "CD81": "CD81_0", "Integrin": "Integrin_0"}
+    PROTEIN_ITP_MAP = {"CD9": "CD9_0.itp", "CD63": "CD63_0.itp", "CD81": "CD81_0.itp", "Integrin": "Integrin_0.itp"}
     FORCEFIELD_DIR = Path("data/vesicle/forcefields")
     FORCEFIELD_INCLUDE = "martini_v2.2.itp"
     DEFAULT_OUTPUT_DIR = Path("outputs/vesicle/basic_vesicle")
@@ -128,6 +141,7 @@ class VesicleBuilder:
         "CD9_0",
         "CD63_0",
         "CD81_0",
+        "Integrin_0",
         "CHOL",
         "POPC",
         "DPSM",
@@ -200,6 +214,71 @@ class VesicleBuilder:
         # 同一种脂质会被放几百到几千次，没有必要每次都重新解析模板。
         self._lipid_templates: Dict[str, object] = {}
         self._reset_state()
+
+    # ====================== 新增：背包算法优化部分 ======================
+
+    def _optimize_protein_counts(self) -> Dict[str, int]:
+        """使用 PuLP 背包算法优化蛋白数量（配置文件驱动）"""
+        config = load_optimization_config()
+        lib = config["ligand_library"]
+        opt = config["optimization"]
+
+        prob = pulp.LpProblem("Vesicle_Protein_Knapsack_Optimization", pulp.LpMaximize)
+
+        # 创建决策变量：每种蛋白的数量
+        counts = {
+            name: pulp.LpVariable(f"count_{name}", lowBound=0, upBound=data["max_count"], cat=pulp.LpInteger)
+            for name, data in lib.items()
+        }
+
+        # 目标函数：最大化总亲和力
+        prob += pulp.lpSum(counts[name] * data["affinity"] for name, data in lib.items())
+
+        # 约束1：总蛋白数量上限
+        prob += pulp.lpSum(counts.values()) <= opt["max_total_protein"]
+
+        # 约束2：表面密度约束
+        surface_area = 4 * np.pi * (self.R_out ** 2)
+        prob += pulp.lpSum(counts[name] * lib[name]["space_weight"] for name in counts) \
+                <= surface_area * opt["target_density"] * 1.5
+
+        # 求解
+        prob.solve(pulp.PULP_CBC_CMD(msg=False))
+
+        # 返回优化后的数量
+        return {name: int(pulp.value(var)) for name, var in counts.items()}
+
+    def optimize_and_build(self) -> "VesicleBuilder":
+        """
+        一键优化 + 构建（推荐使用）
+        使用背包算法自动决定最佳蛋白数量，然后执行完整组装流程
+        """
+        # 1. 使用背包算法优化蛋白数量
+        optimized_counts = self._optimize_protein_counts()
+
+        # 2. 根据优化结果生成 cluster_assignments（简化为一个大岛）
+        cluster_assignments: List[List[Protein]] = [[]]
+        protein_dir = Path("data/vesicle/proteins")
+
+        for protein_name, count in optimized_counts.items():
+            if count <= 0:
+                continue
+            template = Protein.from_gro(
+                protein_name,
+                protein_dir / f"cg_{protein_name}_clean.gro"
+            )
+            for _ in range(count):
+                cluster_assignments[0].append(template.copy_template())
+
+        # 3. 执行原有构建流程
+        self._reset_state()
+        self.place_proteins_clustered(cluster_assignments)
+        self._fill_lipid_leaflet(self.R_out, self.comp_out, False)
+        self._fill_lipid_leaflet(self.R_in, self.comp_in, True)
+
+        return self
+
+    # ====================== 以下为原始代码，完全未修改 ======================
 
     @classmethod
     def make_protein_clusters(

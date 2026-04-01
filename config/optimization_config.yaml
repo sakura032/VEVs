@@ -1,0 +1,24 @@
+ligand_library:
+  Integrin:
+    max_count: 20
+    affinity: 85.0      # 与ICAM-1结合的亲和力贡献（越高越优先）
+    space_weight: 1.8   # 空间占用惩罚（越高越占地方）
+  CD9:
+    max_count: 15
+    affinity: 45.0
+    space_weight: 1.0
+  CD63:
+    max_count: 12
+    affinity: 40.0
+    space_weight: 1.0
+  CD81:
+    max_count: 12
+    affinity: 42.0
+    space_weight: 1.0
+
+optimization:
+  max_total_protein: 45        # 总蛋白数量上限（可调）
+  target_density: 0.012        # 目标表面密度（个/nm²）
+  weights:
+    affinity: 1.0              # 亲和力权重
+    crowding_penalty: 0.8      # 拥挤惩罚权重
