@@ -14,6 +14,8 @@
   - 仓库级治理、边界判断和长期演进守门
 - `vesicle_sim`
   - 默认运行环境与命令执行规范
+- `git`
+  - 多人协作下的 Git 同步、显式推送、rebase 冲突与双远程守门
 - `main`
   - `src/vesicle/` 主干代码、数据契约和对应测试
 - `frontend`
@@ -29,12 +31,14 @@
 
 ## 3. 技能分层理解
 
-可以把这套 skills 理解成四层：
+可以把这套 skills 理解成五层：
 
 - 治理层
   - `governance`
 - 环境层
   - `vesicle_sim`
+- 协作层
+  - `git`
 - 业务层
   - `main`
   - `frontend`
@@ -91,6 +95,44 @@ $vesicle_sim 在默认环境里执行这次 Python 和前端验证
 
 ```text
 $main 修改 vesicle builder，并同步更新对应测试
+```
+
+### `git`
+
+在这些场景下优先用：
+
+- 你要查看当前分支、remote 和 ahead/behind 状态
+- 你要把本地 `main` 同步到最新的 `origin/main`
+- 你要把当前分支推送到 `origin`
+- 你明确要求把当前分支推送到 `myrepo`
+- 你遇到了 rebase 冲突或 push 被拒绝，需要标准恢复路径
+
+这个 skill 当前为仓库约定了明确的双远程角色：
+
+- `origin`
+  - 团队主远程
+  - 默认同步源
+  - 默认推送目标
+- `myrepo`
+  - 个人远程
+  - 只有明确说明时才操作
+
+另外，当前仓库推荐配置这两个本地 Git 默认项：
+
+```bash
+git config pull.ff only
+git config push.default nothing
+```
+
+这样做的目的是：
+
+- 裸 `git pull` 遇到复杂情况时停下，而不是隐式生成历史
+- 裸 `git push` 不再帮你猜远程，避免把 `origin` 和 `myrepo` 搞混
+
+典型表达方式：
+
+```text
+$git 先检查当前仓库状态，再把当前分支推送到 origin
 ```
 
 ### `frontend`
@@ -172,11 +214,12 @@ $structure 把这个模块迁移到新目录，并同步更新 import、测试�
 
 1. 先用 `governance` 判断边界
 2. 涉及命令执行时用 `vesicle_sim`
-3. 改 Python 主干时用 `main`
-4. 改前端时用 `frontend`
-5. 改完后用 `python-validation` 或 `frontend-validation`
-6. 如果发生目录迁移，再加 `structure`
-7. 如果 README / docs 落后了，再加 `docs`
+3. 需要同步、发布或处理 Git 冲突时用 `git`
+4. 改 Python 主干时用 `main`
+5. 改前端时用 `frontend`
+6. 改完后用 `python-validation` 或 `frontend-validation`
+7. 如果发生目录迁移，再加 `structure`
+8. 如果 README / docs 落后了，再加 `docs`
 
 ## 6. references 怎么看
 
@@ -201,6 +244,7 @@ $structure 把这个模块迁移到新目录，并同步更新 import、测试�
 
 - 目录变化时，检查 `governance` 和 `structure`
 - 默认环境变化时，检查 `vesicle_sim`
+- Git 同步策略、远程约定或发布流程变化时，检查 `git`
 - Python 主干或数据契约变化时，检查 `main` 和 `python-validation`
 - 前端架构或前端数据路径变化时，检查 `frontend` 和 `frontend-validation`
 - README、docs 或使用方式变化时，检查 `docs`
@@ -231,6 +275,9 @@ $structure 把这个模块迁移到新目录，并同步更新 import、测试�
   - 同步更新 `structure`
   - 同步更新 `governance`
   - 必要时同步更新 `README.md`
+- 你调整了团队协作的 Git 流程
+  - 同步更新 `git`
+  - 必要时同步更新技能教程和项目说明
 - 你改了前端路径
   - 同步更新 `frontend`
   - 同步更新 `frontend-validation`
