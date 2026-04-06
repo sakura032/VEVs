@@ -21,7 +21,7 @@ import numpy as np
 import pytest
 
 from src.vesicle.models.protein import Protein
-from src.vesicle.models.vesicle_builder import VesicleBuilder
+from src.vesicle.models.vesicle_builder import Vesicle, VesicleBuilder
 from scripts.vesicle_build import build_default_basic_vesicle
 from scripts.vesicle_sync_frontend import sync_vesicle_to_frontend
 
@@ -213,6 +213,66 @@ def test_builder_write_outputs_emits_gro_and_top_files(managed_tmp_root: Path) -
     assert "CD9_0" in top_text
     assert "CD63_0" in top_text
     assert "CD81_0" in top_text
+
+
+def test_builder_can_export_vesicle_data_object() -> None:
+    """
+    builder should be able to export a standalone Vesicle data object with
+    derived counts and geometry metadata.
+    """
+    np.random.seed(5)
+
+    cluster_assignments = [
+        [Protein.from_gro("CD9", PROTEIN_DIR / "cg_CD9_clean.gro")],
+        [Protein.from_gro("CD81", PROTEIN_DIR / "cg_CD81_clean.gro")],
+        [Protein.from_gro("CD63", PROTEIN_DIR / "cg_CD63_clean.gro")],
+    ]
+
+    builder = VesicleBuilder(
+        radius_out=11.0,
+        thickness=2.0,
+        lipid_exclusion_radius=0.5,
+        lipid_area=5.5,
+    ).build(cluster_assignments)
+
+    vesicle = builder.to_vesicle()
+
+    assert isinstance(vesicle, Vesicle)
+    assert vesicle.radius_outer == builder.R_out
+    assert vesicle.radius_inner == builder.R_in
+    assert vesicle.membrane_thickness == builder.thickness
+    assert vesicle.total_atoms == len(builder.atoms)
+    assert vesicle.total_molecules == sum(builder.molecule_counts.values())
+    assert vesicle.molecule_counts == builder.molecule_counts
+    assert "Vesicle Summary:" in vesicle.summary()
+    assert vesicle.to_dict()["atoms_count"] == len(builder.atoms)
+
+
+def test_builder_can_build_and_return_vesicle_directly() -> None:
+    """
+    build_vesicle should provide a direct high-level API for callers that
+    only want the final vesicle object.
+    """
+    np.random.seed(7)
+
+    cluster_assignments = [
+        [Protein.from_gro("CD9", PROTEIN_DIR / "cg_CD9_clean.gro")],
+        [Protein.from_gro("CD81", PROTEIN_DIR / "cg_CD81_clean.gro")],
+        [Protein.from_gro("CD63", PROTEIN_DIR / "cg_CD63_clean.gro")],
+    ]
+
+    builder = VesicleBuilder(
+        radius_out=10.0,
+        thickness=2.0,
+        lipid_exclusion_radius=0.5,
+        lipid_area=5.5,
+    )
+
+    vesicle = builder.build_vesicle(cluster_assignments)
+
+    assert isinstance(vesicle, Vesicle)
+    assert vesicle.total_atoms == len(builder.atoms)
+    assert vesicle.molecule_counts == builder.molecule_counts
 
 
 def test_fill_lipid_leaflet_shuffles_oversampled_points_before_consuming_prefix() -> None:

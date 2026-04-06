@@ -28,7 +28,8 @@ vesicle_builder
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
@@ -67,6 +68,52 @@ class AtomRecord:
     x: float
     y: float
     z: float
+
+
+@dataclass
+class Vesicle:
+    """
+    Final vesicle data object exported by ``VesicleBuilder``.
+
+    It keeps the built atom records together with the most useful
+    geometric metadata and quick summary helpers.
+    """
+
+    atoms: List[AtomRecord]
+    molecule_counts: Dict[str, int]
+    radius_outer: float
+    radius_inner: float
+    membrane_thickness: float
+    total_atoms: int = field(init=False)
+    total_molecules: int = field(init=False)
+    creation_time: str = field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+    def __post_init__(self) -> None:
+        self.total_atoms = len(self.atoms)
+        self.total_molecules = sum(self.molecule_counts.values())
+
+    def summary(self) -> str:
+        return (
+            "Vesicle Summary:\n"
+            f"  Outer radius: {self.radius_outer:.2f} nm\n"
+            f"  Inner radius: {self.radius_inner:.2f} nm\n"
+            f"  Membrane thickness: {self.membrane_thickness:.2f} nm\n"
+            f"  Total atoms: {self.total_atoms}\n"
+            f"  Total molecules: {self.total_molecules}\n"
+            f"  Molecule counts: {self.molecule_counts}\n"
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "radius_outer": self.radius_outer,
+            "radius_inner": self.radius_inner,
+            "membrane_thickness": self.membrane_thickness,
+            "total_atoms": self.total_atoms,
+            "total_molecules": self.total_molecules,
+            "molecule_counts": dict(self.molecule_counts),
+            "atoms_count": len(self.atoms),
+            "creation_time": self.creation_time,
+        }
 
 
 class VesicleBuilder:
@@ -560,6 +607,25 @@ class VesicleBuilder:
         self._fill_lipid_leaflet(self.R_in, self.comp_in, True)
         return self
 
+    def to_vesicle(self) -> Vesicle:
+        """
+        Export the current builder state as a standalone ``Vesicle`` object.
+        """
+        return Vesicle(
+            atoms=list(self.atoms),
+            molecule_counts=dict(self.molecule_counts),
+            radius_outer=self.R_out,
+            radius_inner=self.R_in,
+            membrane_thickness=self.thickness,
+        )
+
+    def build_vesicle(self, cluster_assignments: List[List[Protein]]) -> Vesicle:
+        """
+        Build the system and return the final vesicle data object directly.
+        """
+        self.build(cluster_assignments)
+        return self.to_vesicle()
+
     def _shift_and_box(self) -> tuple[np.ndarray, np.ndarray]:
         """
         为 `.gro` 输出准备正坐标平移量和盒子尺寸。
@@ -666,4 +732,4 @@ class VesicleBuilder:
                     handle.write(f"{name:<10s} {count}\n")
 
 
-__all__ = ["AtomRecord", "VesicleBuilder"]
+__all__ = ["AtomRecord", "Vesicle", "VesicleBuilder"]
