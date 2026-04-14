@@ -26,6 +26,11 @@ VEVs 是一个面向囊泡建模、数据整理和可视化展示的持续演进
 - 囊泡结构输出到 `outputs/vesicle/`
 - 囊泡数据集同步到前端可视化目录
 - 前端对 vesicle 数据集的浏览、筛选和显示模式切换
+- 配体-受体 GNN 第一版实验链路已经开始迁入：
+  - `data/lr_gnn/gnn_data/` 保存第一版节点表和配体-受体正样本
+  - `src/lr_gnn/` 保存 DGL 版 GCN 链接预测代码
+  - `scripts/lr_gnn_train.py` / `scripts/lr_gnn_predict.py` 提供训练和推理入口
+  - 旧 vesicle 主干暂时保留，不与 LR-GNN 模块混用
 
 当前前端只认一套 vesicle 数据契约：
 
@@ -103,6 +108,29 @@ npm run lint
 npm run build
 ```
 
+### 5. Train The First LR-GNN
+
+配体-受体 GNN 目前使用独立的 `dgl_c` 环境：
+
+```bash
+env DGLBACKEND=pytorch /home/sakura0329/miniconda3/envs/dgl_c/bin/python scripts/lr_gnn_train.py --epochs 1 --hidden-dim 8 --eval-every 1
+```
+
+训练数据来自：
+
+- `data/lr_gnn/gnn_data/nodes.csv`
+- `data/lr_gnn/gnn_data/labels_lr.csv`
+
+训练产物默认写入：
+
+- `outputs/lr_gnn/checkpoints/gcn_v1/`
+
+单对配体-受体推理：
+
+```bash
+env DGLBACKEND=pytorch /home/sakura0329/miniconda3/envs/dgl_c/bin/python scripts/lr_gnn_predict.py SEMA3F PLXNA3
+```
+
 ## Project Structure
 
 下面这份结构说明按“目录 -> 子目录 / 关键文件 -> 作用定位”组织。它不是简单罗列文件，而是把当前仓库的职责边界写清楚，方便以后继续增加模块时不把代码再写乱。
@@ -113,6 +141,8 @@ npm run build
 ├─ requirements.txt
 ├─ config/
 ├─ data/
+│  ├─ lr_gnn/
+│  │  └─ gnn_data/
 │  ├─ vesicle/
 │  │  ├─ forcefields/
 │  │  ├─ lipids/
@@ -136,13 +166,25 @@ npm run build
 │  ├─ debug_logs/
 │  └─ error_logs/
 ├─ outputs/
+│  ├─ lr_gnn/
 │  └─ vesicle/
 ├─ scripts/
 │  ├─ __init__.py
+│  ├─ lr_gnn_train.py
+│  ├─ lr_gnn_predict.py
 │  ├─ vesicle_build.py
 │  └─ vesicle_sync_frontend.py
 ├─ src/
 │  ├─ __init__.py
+│  ├─ lr_gnn/
+│  │  ├─ __init__.py
+│  │  ├─ config.py
+│  │  ├─ dataset.py
+│  │  ├─ domain.py
+│  │  ├─ metrics.py
+│  │  ├─ model.py
+│  │  ├─ predict.py
+│  │  └─ train.py
 │  └─ vesicle/
 │     ├─ __init__.py
 │     ├─ models/
@@ -154,6 +196,7 @@ npm run build
 │        ├─ __init__.py
 │        └─ placement.py
 ├─ tests/
+│  ├─ lr_gnn/
 │  └─ vesicle/
 │     ├─ test_builder.py
 │     ├─ test_factory.py
@@ -195,6 +238,10 @@ npm run build
 - `data/vesicle/`
   - 当前 vesicle 模块使用的静态模板数据根目录
   - 放置的是可直接参与构建流程的已整理模板，而不是临时中间结果
+- `data/lr_gnn/gnn_data/`
+  - 当前配体-受体 GNN 第一版使用的数据根目录
+  - `nodes.csv` 保存蛋白节点和 `node_id`
+  - `labels_lr.csv` 保存配体-受体正样本
 - `data/vesicle/forcefields/`
   - MARTINI 力场片段、蛋白相关 `.itp` 和拓扑片段
 - `data/vesicle/lipids/`
@@ -263,9 +310,31 @@ npm run build
   - 空间放置原语模块
   - 统一收纳球面布点、球面对齐、局部扰动和碰撞检测
 
+### `src/lr_gnn/`
+
+这是配体-受体 GNN 第一版实验链路的正式 Python 模块。它按最初的七步设计组织：
+
+- `src/lr_gnn/domain.py`
+  - 定义 `Protein`、`Ligand`、`Receptor`、`Vesicle`、`TargetCell`
+- `src/lr_gnn/dataset.py`
+  - 从 `nodes.csv` 和 `labels_lr.csv` 构图、负采样，并生成 one-hot 节点特征
+- `src/lr_gnn/model.py`
+  - DGL `GraphConv` GCN 编码器和点积解码器
+- `src/lr_gnn/train.py`
+  - `BCELoss`、Adam、AUC/AP 评估与 checkpoint 保存
+- `src/lr_gnn/predict.py`
+  - 从 checkpoint 加载模型并输出 0 到 1 的结合概率
+- `src/lr_gnn/metrics.py`
+  - 不依赖 scikit-learn 的 AUC/AP 最小实现
+
 ### `scripts/`
 
-这是项目级脚本入口层。当前只保留两条已经稳定下来的 vesicle CLI：
+这是项目级脚本入口层。当前保留 vesicle CLI，并新增 LR-GNN 第一版入口：
+
+- `scripts/lr_gnn_train.py`
+  - 训练第一版配体-受体 GCN 链接预测模型
+- `scripts/lr_gnn_predict.py`
+  - 对单个配体-受体 pair 输出结合概率
 
 - `scripts/vesicle_build.py`
   - 一键生成默认基础囊泡
@@ -276,8 +345,11 @@ npm run build
 
 ### `outputs/`
 
+- `outputs/lr_gnn/`
+  - 当前配体-受体 GNN 的训练产物根目录
+  - checkpoint 默认位于 `outputs/lr_gnn/checkpoints/gcn_v1/`
 - `outputs/vesicle/`
-  - 当前项目唯一保留的输出根目录
+  - vesicle 构建链路的输出根目录
   - 每个数据集位于 `outputs/vesicle/<dataset_id>/`
 - `outputs/vesicle/<dataset_id>/vesicle.gro`
   - 组装完成后的结构文件
@@ -296,6 +368,15 @@ npm run build
   - 验证空间放置层，包括球面布点、对齐、扰动和碰撞查询
 - `tests/vesicle/test_protein.py`
   - 验证蛋白模板读取与几何缓存
+
+### `tests/lr_gnn/`
+
+这是配体-受体 GNN 第一版的 smoke test 目录。
+
+- `tests/lr_gnn/test_dataset.py`
+  - 验证迁入后的 `nodes.csv` / `labels_lr.csv` 可以构成 DGL 数据集
+- `tests/lr_gnn/test_model.py`
+  - 验证 GCN 前向传播、点积解码和 AUC/AP 评估接口能跑通
 
 ### `frontend/`
 
@@ -338,6 +419,16 @@ npm run build
 
 如果只做后端结构生成，可以停在第 3 步；如果已经有现成输出，则可以从第 4 步开始。
 
+配体-受体 GNN 第一版工作流是：
+
+1. 读取 `data/lr_gnn/gnn_data/nodes.csv`
+2. 读取 `data/lr_gnn/gnn_data/labels_lr.csv`
+3. 构造 DGL 消息传递图和 one-hot 节点特征
+4. 用随机负采样形成 0/1 训练样本
+5. 训练 2 层 GCN 链接预测模型
+6. 输出 AUC/AP 并保存 checkpoint
+7. 用 `scripts/lr_gnn_predict.py` 对单个配体-受体 pair 推理
+
 ## Development Notes
 
 当前这套结构有几个明确约束：
@@ -353,6 +444,16 @@ npm run build
 
 ```bash
 python -m pytest tests/vesicle
+```
+
+LR-GNN 在 `dgl_c` 环境中的最小检查：
+
+```bash
+env DGLBACKEND=pytorch /home/sakura0329/miniconda3/envs/dgl_c/bin/python -m compileall src/lr_gnn scripts/lr_gnn_train.py scripts/lr_gnn_predict.py tests/lr_gnn
+```
+
+```bash
+env DGLBACKEND=pytorch /home/sakura0329/miniconda3/envs/dgl_c/bin/python scripts/lr_gnn_train.py --epochs 1 --hidden-dim 8 --eval-every 1
 ```
 
 ```bash

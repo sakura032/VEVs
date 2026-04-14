@@ -40,6 +40,8 @@ frontend/.vite/
 # Local runtime data and transient artifacts
 logs/**
 data/interim/**
+sr/
+outputs/lr_gnn/checkpoints/**
 frontend/public/visualization/**
 tests/.tmp/
 
