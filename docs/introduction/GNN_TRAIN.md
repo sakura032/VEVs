@@ -104,29 +104,30 @@ ligand,receptor,evidence,receptor_in_ev
 
 ## 4. 领域对象数据结构
 
-领域对象在 `src/lr_gnn/domain.py` 中，目前主要服务于推理接口和后续与囊泡/靶细胞业务对象对接。
+领域对象在 `src/lr_gnn/domain.py` 中，目前已经进入特异性结合建模的重构阶段，主要服务于后续配体、囊泡、受体、靶细胞和器官上下文的数据规范化。
 
 ```python
-ROLE_LIGAND = 0
-ROLE_RECEPTOR = 1
+Ligand(ligand_id: str, name: str, ...)
+ProteinLigand(ligand_id: str, name: str, protein_id: str | None = None, gene_symbol: str | None = None, ...)
+LipidLigand(ligand_id: str, name: str, lipidmaps_id: str | None = None, ...)
+GlycanLigand(ligand_id: str, name: str, glytoucan_id: str | None = None, ...)
 
-Protein(gene_symbol: str, role: int | None = None)
-Ligand(gene_symbol: str, role: int | None = ROLE_LIGAND)
-Receptor(gene_symbol: str, role: int | None = ROLE_RECEPTOR)
-
-Vesicle(vesicle_id: str, ligands: list[Ligand])
-TargetCell(cell_id: str, receptors: list[Receptor])
+Vesicle(vesicle_id: str, name: str, ligands: list[Ligand])
+Receptor(receptor_id: str, gene_symbol: str, ...)
+TargetCell(cell_type_id: str, name: str, receptors: list[Receptor], ...)
+Organ(organ_id: str, name: str, target_cells: list[TargetCell])
 ```
 
 含义：
 
-- `Protein` 是最基础的蛋白节点对象，只保存 `gene_symbol` 和可选角色。
-- `Ligand` 是角色为 `0` 的蛋白，用于表示囊泡表面的配体。
-- `Receptor` 是角色为 `1` 的蛋白，用于表示靶细胞膜上的受体。
-- `Vesicle` 保存一个 `ligands` 列表，有 `add_ligand()` 方法。
-- `TargetCell` 保存一个 `receptors` 列表，有 `add_receptor()` 方法。
+- `Ligand` 是基础配体候选对象，保存配体公共字段。
+- `ProteinLigand`、`LipidLigand`、`GlycanLigand` 通过继承表达蛋白、脂质、糖链三类配体。
+- `Vesicle` 通过组合关系保存 `ligands: list[Ligand]`，一个囊泡可以包含不同类型配体。
+- `Receptor` 表示靶细胞表面受体候选对象。
+- `TargetCell` 表示具体靶细胞类型，并保存 `receptors: list[Receptor]`。
+- `Organ` 表示器官上下文，并保存 `target_cells: list[TargetCell]`。
 
-注意：当前训练并不是从 `Vesicle` 和 `TargetCell` 对象直接生成样本，而是从 `labels_lr.csv` 生成正样本边。`Vesicle` 和 `TargetCell` 主要用于推理阶段，例如对一个囊泡携带的多个配体和一个靶细胞携带的多个受体做整体结合概率估计。
+注意：当前训练仍不是从这些领域对象直接生成样本，而是从旧版 `labels_lr.csv` 生成正样本边。领域对象层已经先行规范化，训练数据加载层会在后续阶段再对齐。
 
 ## 5. 训练数据集对象结构
 
@@ -324,7 +325,10 @@ outputs/lr_gnn/checkpoints/gcn_v1/
 对单个配体-受体对：
 
 ```python
-predictor.pair_binding_prob(Ligand("SEMA3F"), Receptor("PLXNA3"))
+predictor.pair_binding_prob(
+    ProteinLigand(ligand_id="protein:SEMA3F", name="SEMA3F", gene_symbol="SEMA3F"),
+    Receptor(receptor_id="receptor:PLXNA3", gene_symbol="PLXNA3"),
+)
 ```
 
 逻辑：

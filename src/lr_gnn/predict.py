@@ -9,7 +9,7 @@ import torch
 
 from . import config
 from .dataset import build_message_graph
-from .domain import Ligand, Receptor, TargetCell, Vesicle
+from .domain import ProteinLigand, Receptor, TargetCell, Vesicle
 from .model import LinkPredictorGCN
 
 
@@ -36,7 +36,7 @@ class GNNBindingPredictor:
         with torch.no_grad():
             self.embeddings = self.model(self.graph, self.node_features)
 
-    def pair_binding_prob(self, ligand: Ligand, receptor: Receptor) -> float:
+    def pair_binding_prob(self, ligand: ProteinLigand, receptor: Receptor) -> float:
         """Predict binding probability for one ligand-receptor pair."""
         if ligand.gene_symbol not in self.node_mapping:
             return 0.0
@@ -53,6 +53,8 @@ class GNNBindingPredictor:
         """Aggregate all pair probabilities as P(at least one pair binds)."""
         prob_none = 1.0
         for ligand in vesicle.ligands:
+            if not isinstance(ligand, ProteinLigand):
+                continue
             for receptor in cell.receptors:
                 prob_none *= 1.0 - self.pair_binding_prob(ligand, receptor)
         return 1.0 - prob_none
