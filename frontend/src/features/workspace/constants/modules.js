@@ -1,17 +1,17 @@
 export const RESERVED_MODULES = [
   {
-    name: "Assembly Pipeline",
+    name: "Ligand-Receptor Workspace",
     note: "Scaffold next",
-    description: "Future workflow pages for setup, simulation preparation, and downstream orchestration.",
+    description: "The first real business page should live here and focus on ligand-receptor pair selection, inference, and result review.",
   },
   {
-    name: "Comparative Analysis",
+    name: "Dataset Curation",
     note: "Reserved",
-    description: "Dataset-to-dataset comparison, quality checks, and summary exports will live here.",
+    description: "Structured ligand, receptor, organ, and cell-type tables can later be reviewed and repaired here before model use.",
   },
   {
-    name: "Experiment Notebook",
+    name: "Experiment Review",
     note: "Reserved",
-    description: "Lightweight run annotations, provenance notes, and planning artifacts will plug in here.",
+    description: "Recent predictions, candidate pairs, provenance notes, and manual comments can be organized here after the first workflow lands.",
   },
 ];

@@ -1,15 +1,14 @@
 # VEVs Frontend
 
-前端说明已经迁移到 `docs/` 体系，当前这个文件只保留导航作用。
+当前前端已经收敛成一个空壳模板，专门为后续配体-受体业务页接入做准备。
 
 建议从这两份文档开始：
 
 - [Frontend Architecture](../docs/design/frontend_architecture.md)
-- [Frontend Usage Guide](../docs/user_guide/frontend_usage.md)
-- [Skills Usage Guide](../docs/user_guide/skills_usage.md)
+- [Ligand-Receptor Frontend Plan](../docs/design/ligand_receptor_frontend_plan.md)
 
-前端目录本身仍然是应用根：
+当前前端目录职责：
 
 - `src/`: React 应用源码
-- `visualization/vesicle/`: 前端读取的数据集目录
+- `public/`: 通用静态资源占位
 - `package.json`: 开发、lint 和 build 入口

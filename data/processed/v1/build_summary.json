@@ -1,0 +1,102 @@
+{
+  "processed": {
+    "raw_support": {
+      "protein_pairs_total": 4419,
+      "protein_priority_breakdown": {
+        "tier_a_core": 1075,
+        "tier_b_expand": 1728,
+        "tier_c_observe": 1616
+      },
+      "non_protein_pairs_total": 148
+    },
+    "selection": {
+      "include_protein_priorities": [],
+      "selected_protein_pairs": 4419
+    },
+    "organs": {
+      "total": 1
+    },
+    "cell_types": {
+      "total": 7
+    },
+    "cell_receptors": {
+      "total": 24
+    },
+    "ligands": {
+      "total": 1239,
+      "by_type": {
+        "non_protein": 60,
+        "protein": 1179
+      }
+    },
+    "receptors": {
+      "total": 1069
+    },
+    "lr_pairs": {
+      "total": 4567,
+      "protein": 4419,
+      "non_protein": 148
+    },
+    "lr_source_evidence": {
+      "total": 6089
+    }
+  },
+  "gnn": {
+    "node_tables": {
+      "ligands": 1239,
+      "receptors": 1069,
+      "ligand_feature_columns": [
+        "feat_is_protein",
+        "feat_is_non_protein",
+        "feat_has_gene_symbol",
+        "feat_has_chebi_id",
+        "feat_has_proxy_gene_symbol",
+        "feat_source_connectome",
+        "feat_source_legacy",
+        "feat_source_cellphonedb",
+        "feat_out_degree"
+      ],
+      "receptor_feature_columns": [
+        "feat_in_cell_receptors",
+        "feat_in_degree_total",
+        "feat_in_degree_protein",
+        "feat_in_degree_non_protein",
+        "feat_has_protein_edges",
+        "feat_has_non_protein_edges",
+        "feat_source_connectome",
+        "feat_source_legacy",
+        "feat_source_cellphonedb"
+      ],
+      "ligand_type_breakdown": {
+        "non_protein": 60,
+        "protein": 1179
+      }
+    },
+    "edge_table": {
+      "total": 4567,
+      "by_ligand_type": {
+        "non_protein": 148,
+        "protein": 4419
+      }
+    },
+    "cell_readout": {
+      "cell_receptors": 24,
+      "receptors_with_cell_mapping": 24,
+      "receptor_cell_mapping_ratio": 0.02245088868101029
+    },
+    "graph": {
+      "node_types": [
+        "ligand",
+        "receptor"
+      ],
+      "edge_types": [
+        "binds",
+        "rev_binds"
+      ]
+    },
+    "source": {
+      "processed_dir": "/home/sakura0329/projects/VEVs/data/processed/v1",
+      "output_dir": "/home/sakura0329/projects/VEVs/data/processed/v1/gnn_v1"
+    }
+  }
+}

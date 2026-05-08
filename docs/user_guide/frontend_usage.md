@@ -16,31 +16,29 @@ npm run lint
 npm run build
 ```
 
-## Data Preparation
+## Current State
 
-Whole Vesicle Explorer 读取的是 `frontend/visualization/vesicle/` 下的数据集。
+当前前端只保留一个空壳工作区页面：
 
-推荐流程：
-
-1. 先在项目根目录生成或更新一个 vesicle 数据集
-
-```bash
-python scripts/vesicle_build.py --output-dir outputs/vesicle/<dataset_id>
-```
-
-2. 再把该数据集同步到前端可视化目录
-
-```bash
-python scripts/vesicle_sync_frontend.py --source-dir outputs/vesicle/<dataset_id>
-```
-
-3. 启动前端，在 `Whole Vesicle Explorer` 中选择该数据集
-
-## Current Routes
-
-- `Whole Vesicle Explorer`
-  - 当前真实业务页
-  - 用于浏览 vesicle 数据集
 - `Workspace`
-  - 当前为占位页
-  - 用于后续模块接入
+  - 用于说明当前前端边界
+  - 用于承接后续配体-受体业务页
+
+当前不会再读取：
+
+- `frontend/visualization/vesicle/`
+- `.gro` / `.top` 囊泡结构数据
+- 旧的囊泡浏览器数据集索引
+
+## Next Step
+
+后续新增配体-受体业务页时，优先遵循：
+
+1. 新建独立 feature
+2. 新建独立 page
+3. 最后再把路由挂到 `app/routes.js`
+
+详细规划见：
+
+- `docs/design/frontend_architecture.md`
+- `docs/design/ligand_receptor_frontend_plan.md`

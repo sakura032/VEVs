@@ -1,7 +1,0 @@
-interface:
-  display_name: "frontend"
-  short_description: "前端应用架构与 vesicle 可视化开发"
-  default_prompt: "请使用 $frontend 处理当前前端应用、可视化路径或页面结构相关的改动。"
-
-policy:
-  allow_implicit_invocation: true

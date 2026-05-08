@@ -1,9 +1,0 @@
-
-#include "martini_v2.2.itp"
-#include "CD63_0.itp"
-
-[ system ]
-Title of the system
-
-[ molecules ]
-CD63_0    1

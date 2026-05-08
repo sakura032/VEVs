@@ -1,0 +1,42 @@
+{
+  "raw_support": {
+    "protein_pairs_total": 4419,
+    "protein_priority_breakdown": {
+      "tier_a_core": 1075,
+      "tier_b_expand": 1728,
+      "tier_c_observe": 1616
+    },
+    "non_protein_pairs_total": 148
+  },
+  "selection": {
+    "include_protein_priorities": [],
+    "selected_protein_pairs": 4419
+  },
+  "organs": {
+    "total": 1
+  },
+  "cell_types": {
+    "total": 7
+  },
+  "cell_receptors": {
+    "total": 24
+  },
+  "ligands": {
+    "total": 1239,
+    "by_type": {
+      "non_protein": 60,
+      "protein": 1179
+    }
+  },
+  "receptors": {
+    "total": 1069
+  },
+  "lr_pairs": {
+    "total": 4567,
+    "protein": 4419,
+    "non_protein": 148
+  },
+  "lr_source_evidence": {
+    "total": 6089
+  }
+}

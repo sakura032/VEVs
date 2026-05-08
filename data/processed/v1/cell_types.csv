@@ -1,0 +1,8 @@
+cell_type_id,name,major_class,organ_id
+cell_hepatocyte,hepatocyte,parenchymal,org_liver
+cell_cholangiocyte,cholangiocyte,parenchymal,org_liver
+cell_lsec_periportal,lsec_periportal,endothelial,org_liver
+cell_lsec_central_venous,lsec_central_venous,endothelial,org_liver
+cell_kupffer_tolerogenic,kupffer_tolerogenic,myeloid_immune,org_liver
+cell_macrophage_inflammatory,macrophage_inflammatory,myeloid_immune,org_liver
+cell_hepatic_stellate,hepatic_stellate_cell,stromal_support,org_liver

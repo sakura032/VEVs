@@ -1,9 +1,0 @@
-
-#include "martini_v2.2.itp"
-#include "CD9_0.itp"
-
-[ system ]
-Title of the system
-
-[ molecules ]
-CD9_0    1

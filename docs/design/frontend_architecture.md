@@ -2,18 +2,14 @@
 
 ## Overview
 
-当前前端已经整理成 feature-first 结构，并且只保留 vesicle 数据集链路。
+当前前端已经从旧的囊泡浏览器收敛为一个稳定空壳。
 
-前端现在保留双路由壳，但只保留一个真实业务模块：
+现状：
 
-- `Whole Vesicle Explorer`
-  - 当前唯一真实业务页
-  - 读取 `frontend/visualization/vesicle/index.json`
-  - 加载 `.gro` / `.top` 数据集并提供筛选、裁切和显示模式切换
-- `Workspace`
-  - 占位页
-  - 用于后续模块接入
-  - 不再加载历史 run bundle
+- 只有一个保留路由：`Workspace`
+- 不再读取 `frontend/visualization/vesicle/` 下的历史数据集
+- 不再保留 `.gro` / `.top` 解析与囊泡专属渲染链路
+- 后续新的配体-受体页面应以独立 feature 方式接入
 
 ## Source Layout
 
@@ -25,15 +21,8 @@ frontend/src/
     providers.jsx
     routes.js
   pages/
-    WholeVesicleExplorerPage.jsx
     WorkspacePage.jsx
   features/
-    vesicle-explorer/
-      components/
-      constants/
-      hooks/
-      services/
-      utils/
     workspace/
       components/
       constants/
@@ -49,42 +38,33 @@ frontend/src/
 ## Boundary Rules
 
 - `app/`
-  - 应用壳与全局路由切换
+  - 应用壳、路由和全局装配
 - `pages/`
-  - 路由级页面装配层
-  - 只负责组合 feature，不直接承载底层业务解析
+  - 路由级页面装配
+  - 只负责把 feature 挂到路由上
 - `features/`
-  - 每个业务模块自己的组件、hooks、services、constants、utils
-  - 当前真实模块是 `vesicle-explorer`
-  - `workspace` 作为未来模块入口占位
+  - 按业务模块闭合组织组件、hooks、services、constants、utils
+  - 当前只保留 `workspace/` 占位模块
 - `shared/`
-  - 跨 feature 复用的通用 UI 与样式
-  - 不应吸收 vesicle 专属逻辑
+  - 跨 feature 复用的通用 UI 和样式
 - `lib/`
-  - 通用 loader 和底层读写能力
-  - 不承载页面语义和业务命名
+  - 通用 loader 和底层工具
+  - 不能带业务语义
 
-## Vesicle Data Contract
+## Current Route Policy
 
-当前前端只认这一套稳定契约：
+当前工作区页面承担三件事：
 
-- `frontend/visualization/vesicle/index.json`
-- `frontend/visualization/vesicle/<dataset_id>/vesicle.gro`
-- `frontend/visualization/vesicle/<dataset_id>/topol.top`
-- `frontend/visualization/vesicle/<dataset_id>/meta.json`
+- 说明旧囊泡前端已经退场
+- 展示未来 LR 模块的接入位置
+- 作为后续新页面落地前的稳定入口
 
-当前不会再读取：
+## Next Feature Insertion Rule
 
-- run-based artifact bundles
-- pose table
-- RMSD / MD log / report viewer
-- legacy metrics JSON
+新增配体-受体业务页时按这个顺序接入：
 
-## Extension Rule
-
-新增模块时遵循这条规则：
-
-1. 新建 `features/<feature-name>/`
-2. 把该模块的组件、hooks、services、constants、utils 关在 feature 内
-3. 在 `pages/` 增加一个薄页面做路由装配
-4. 只有真正跨模块复用的能力，才提升到 `shared/` 或 `lib/`
+1. 新建 `features/ligand-receptor/`
+2. 把组件、hooks、services、constants、utils 都关在该 feature 内
+3. 在 `pages/` 增加薄页面装配层
+4. 在 `app/routes.js` 挂新路由
+5. 只有真正跨模块复用的能力，才提升到 `shared/` 或 `lib/`

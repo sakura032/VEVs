@@ -16,7 +16,7 @@ class Ligand:
     source_db: str | None = None  # 产生该记录的数据库或文献来源。
     source_id: str | None = None  # 来源数据库中的原始标识符。
     pmid: str | None = None  # 支持该记录的 PubMed ID 或 PMID 列表。
-    #notes: str | None = None  # 人工整理时留下的自由文本备注。
+
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,6 +43,17 @@ class GlycanLigand(Ligand):
 
     glytoucan_id: str | None = None  # 用于糖链检索的 GlyTouCan 标识符。
     glycan_class: str | None = None  # 糖链类别或表面识别基序分类。
+
+
+@dataclass(frozen=True, kw_only=True)
+class NonProteinLigand(Ligand):
+    """暂未人工细分为脂质、糖链或小分子的非蛋白配体。"""
+
+    raw_ligand_name: str | None = None  # 原始来源中的 ligand 名称。
+    proxy_gene_symbol: str | None = None  # biosynthesis enzyme proxy gene。
+    chebi_id: str | None = None  # 若有可用的 ChEBI 标识符。
+    ligand_type_guess: str | None = None  # 来源提供的粗分类，例如 small_molecule。
+    molecule_class: str | None = None  # 来源中的分子类别，例如 Steroids。
 
 
 @dataclass(kw_only=True)
@@ -100,6 +111,7 @@ __all__ = [
     "GlycanLigand",
     "Ligand",
     "LipidLigand",
+    "NonProteinLigand",
     "Organ",
     "ProteinLigand",
     "Receptor",
