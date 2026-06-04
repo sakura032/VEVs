@@ -2,10 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./shared/styles/index.css";
-import App from "./app/App.jsx";
+import AppShell from "./app/AppShell.jsx";
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <AppShell />
   </StrictMode>,
-)
+);

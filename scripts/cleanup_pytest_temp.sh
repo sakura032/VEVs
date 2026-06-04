@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Cleanup pytest temporary/cache directories used by this repository.
-# Usage:
-#   bash scripts/cleanup_pytest_temp.sh            # remove
+# 清理本仓库中 pytest 运行后留下的临时目录与缓存目录。
+# 用法：
+#   bash scripts/cleanup_pytest_temp.sh            # 直接删除
 #   以上命令会删除项目中 pytest 留下的临时目录。
 
 dry_run=0
@@ -40,26 +40,26 @@ for pattern in "${wildcard_targets[@]}"; do
 done
 
 if [[ ${#to_delete[@]} -eq 0 ]]; then
-  echo "No pytest temp/cache directories found."
+  echo "未发现 pytest 临时目录或缓存目录。"
   exit 0
 fi
 
-echo "Project root: ${project_root}"
-echo "Found ${#to_delete[@]} target(s):"
+echo "项目根目录: ${project_root}"
+echo "共发现 ${#to_delete[@]} 个待处理目录:"
 for path in "${to_delete[@]}"; do
   echo " - ${path}"
 done
 
 for path in "${to_delete[@]}"; do
   if [[ ${dry_run} -eq 1 ]]; then
-    echo "[dry-run] Would remove: ${path}"
+    echo "[dry-run] 将删除: ${path}"
   else
-    rm -rf -- "${path}" && echo "[OK] Removed: ${path}" || echo "[WARN] Failed: ${path}"
+    rm -rf -- "${path}" && echo "[OK] 已删除: ${path}" || echo "[WARN] 删除失败: ${path}"
   fi
 done
 
 if [[ ${dry_run} -eq 1 ]]; then
-  echo "Dry-run finished. No files removed."
+  echo "演练完成，未实际删除任何文件。"
 else
-  echo "Cleanup finished."
+  echo "清理完成。"
 fi

@@ -66,6 +66,50 @@ function visualizationFsPlugin() {
   };
 }
 
+function resolvePackageChunkName(id) {
+  const [, nodeModulesPath] = id.split("node_modules/");
+  if (!nodeModulesPath) {
+    return undefined;
+  }
+
+  const parts = nodeModulesPath.split("/");
+  const packageName = parts[0].startsWith("@")
+    ? `${parts[0]}/${parts[1]}`
+    : parts[0];
+
+  if (packageName === "react" || packageName === "react-dom") {
+    return "react-vendor";
+  }
+
+  return `pkg-${packageName.replace("@", "").replace("/", "-")}`;
+}
+
 export default defineConfig({
   plugins: [react(), visualizationFsPlugin()],
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          return resolvePackageChunkName(id);
+        },
+      },
+    },
+  },
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:5000",
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:5000",
+        changeOrigin: true,
+      },
+    },
+  },
 });

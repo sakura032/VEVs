@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
-import AppProviders from "./providers";
 import { appRoutes } from "./routes";
+import LoadingState from "../shared/components/common/LoadingState";
 
 function resolveRouteIdFromHash() {
   const rawHash = window.location.hash.replace(/^#/, "").trim();
@@ -28,28 +28,46 @@ export default function AppShell() {
   const ActivePage = activeRoute.element;
 
   return (
-    <AppProviders>
-      <nav className="app-route-switcher" aria-label="Application pages">
-        {appRoutes.map((route) => (
-          <button
-            key={route.id}
-            type="button"
-            className={[
-              "app-route-switcher__button",
-              route.id === activeRoute.id ? "is-active" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            onClick={() => {
-              window.location.hash = route.id;
-              setActiveRouteId(route.id);
-            }}
-          >
-            {route.label}
-          </button>
-        ))}
+    <div className="showcase-stage">
+      <nav className="showcase-nav" aria-label="应用页面导航">
+        <div className="showcase-nav__intro">
+          <div className="showcase-nav__copy">
+            <h1 className="showcase-nav__title">外泌体膜表面配体与靶细胞受体的特异性结合预测与可视化系统</h1>
+          </div>
+        </div>
+
+        <div className="showcase-nav__routes">
+          {appRoutes.map((route) => (
+            <a
+              key={route.id}
+              href={`#${route.id}`}
+              className={[
+                "showcase-route-card",
+                route.id === activeRoute.id ? "is-active" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              aria-current={route.id === activeRoute.id ? "page" : undefined}
+            >
+              <span className="showcase-route-card__eyebrow">{route.eyebrow}</span>
+              <strong className="showcase-route-card__title">{route.label}</strong>
+              <span className="showcase-route-card__description">{route.description}</span>
+            </a>
+          ))}
+        </div>
       </nav>
-      <ActivePage />
-    </AppProviders>
+
+      <div className="showcase-stage__page">
+        <Suspense
+          fallback={
+            <div className="app-shell">
+              <LoadingState message="正在加载所选模块..." />
+            </div>
+          }
+        >
+          <ActivePage />
+        </Suspense>
+      </div>
+    </div>
   );
 }

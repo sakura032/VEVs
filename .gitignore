@@ -8,6 +8,7 @@
 .project/localProjectSwap.json
 copilot-messages.log
 .codex
+.claude/
 
 # Operating system and editor files
 .DS_Store
@@ -26,6 +27,8 @@ __pycache__/
 .venv/
 venv/
 env/
+.env
+.env.*
 
 # Python build artifacts
 build/
@@ -44,6 +47,7 @@ sr/
 outputs/lr_gnn/checkpoints/**
 frontend/public/visualization/**
 tests/.tmp/
+instance/
 
 # Archives and packaged binaries
 *.zip

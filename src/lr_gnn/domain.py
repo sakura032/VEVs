@@ -12,7 +12,7 @@ class Ligand:
     ligand_id: str  
     name: str  
     group: str | None = None  # 可选的生物学或化学分组。
-    #confidence: str | None = None  # 人工整理后的置信等级，例如 high/medium/low。
+    #confidence: str | None = None  # 人工整理后的置信等级，例如高/中/低。
     source_db: str | None = None  # 产生该记录的数据库或文献来源。
     source_id: str | None = None  # 来源数据库中的原始标识符。
     pmid: str | None = None  # 支持该记录的 PubMed ID 或 PMID 列表。
@@ -34,7 +34,7 @@ class LipidLigand(Ligand):
 
     lipidmaps_id: str | None = None  
     head_group: str | None = None  # 脂质头基类别，例如 PS 或 PC。
-    #exposure: str | None = None  # 表面暴露状态，例如 outer 或 enriched。
+    #exposure: str | None = None  # 表面暴露状态，例如外叶富集。
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -49,11 +49,11 @@ class GlycanLigand(Ligand):
 class NonProteinLigand(Ligand):
     """暂未人工细分为脂质、糖链或小分子的非蛋白配体。"""
 
-    raw_ligand_name: str | None = None  # 原始来源中的 ligand 名称。
-    proxy_gene_symbol: str | None = None  # biosynthesis enzyme proxy gene。
+    raw_ligand_name: str | None = None  # 原始来源中的配体名称。
+    proxy_gene_symbol: str | None = None  # 生物合成酶代理基因符号。
     chebi_id: str | None = None  # 若有可用的 ChEBI 标识符。
     ligand_type_guess: str | None = None  # 来源提供的粗分类，例如 small_molecule。
-    molecule_class: str | None = None  # 来源中的分子类别，例如 Steroids。
+    molecule_class: str | None = None  # 来源中的分子类别，例如类固醇。
 
 
 @dataclass(kw_only=True)
@@ -86,7 +86,7 @@ class TargetCell:
     """带有受体谱的具体靶细胞类型。"""
 
     cell_type_id: str  
-    name: str  # 靶细胞类型名称，例如 hepatocyte 或 Kupffer cell。
+    name: str  # 靶细胞类型名称，例如肝细胞或库普弗细胞。
     major_class: str  # 用于组织靶向标签的上级细胞分类。
     organ_id: str  # 该靶细胞类型所在器官的标识符。
     receptors: list[Receptor] = field(default_factory=list)  # 该靶细胞类型的表面受体谱。

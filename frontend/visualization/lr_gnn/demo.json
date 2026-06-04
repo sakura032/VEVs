@@ -1,0 +1,1550 @@
+{
+  "meta": {
+    "title": "LR-GNN 训练与预测演示",
+    "generated_at": "2026-06-04T03:41:50.788091+00:00",
+    "checkpoint_dir": "/home/sakura0329/projects/VEVs/outputs/lr_gnn/checkpoints/gcn_v1",
+    "processed_dir": "/home/sakura0329/projects/VEVs/data/processed/v1",
+    "gnn_dir": "/home/sakura0329/projects/VEVs/data/processed/v1/gnn_v1"
+  },
+  "pipeline": [
+    "原始 LR 数据源",
+    "processed/v1 结构化表",
+    "gnn_v1 节点与边表",
+    "异构图模型检查点",
+    "前端可直接使用的演示载荷"
+  ],
+  "overview": {
+    "ligand_nodes": 1239,
+    "receptor_nodes": 1069,
+    "train_positive_edges": 3654,
+    "total_edges": 4567,
+    "protein_edges": 4419,
+    "non_protein_edges": 148,
+    "cell_types": 7,
+    "cell_receptors": 24,
+    "best_epoch": 86,
+    "best_val_auc": 0.757461217040488,
+    "best_val_ap": 0.7844974749389197,
+    "best_test_auc": 0.7694700019168105,
+    "best_test_ap": 0.816190984600582
+  },
+  "training": {
+    "config": {
+      "epochs": 100,
+      "hidden_dim": 16,
+      "num_layers": 2,
+      "dropout": 0.3,
+      "learning_rate": 0.01,
+      "weight_decay": 0.0005,
+      "seed": 42,
+      "eval_every": 1,
+      "neg_ratio": 1
+    },
+    "model": {
+      "node_counts": {
+        "ligand": 1239,
+        "receptor": 1069
+      },
+      "input_dims": {
+        "ligand": 9,
+        "receptor": 9
+      },
+      "hidden_dim": 16,
+      "num_layers": 2,
+      "dropout": 0.3,
+      "graph": {
+        "node_types": [
+          "ligand",
+          "receptor"
+        ],
+        "edge_types": [
+          "binds",
+          "rev_binds"
+        ]
+      },
+      "feature_schema": {
+        "ligand": [
+          "feat_is_protein",
+          "feat_is_non_protein",
+          "feat_has_gene_symbol",
+          "feat_has_chebi_id",
+          "feat_has_proxy_gene_symbol",
+          "feat_source_connectome",
+          "feat_source_legacy",
+          "feat_source_cellphonedb",
+          "feat_out_degree"
+        ],
+        "receptor": [
+          "feat_in_cell_receptors",
+          "feat_in_degree_total",
+          "feat_in_degree_protein",
+          "feat_in_degree_non_protein",
+          "feat_has_protein_edges",
+          "feat_has_non_protein_edges",
+          "feat_source_connectome",
+          "feat_source_legacy",
+          "feat_source_cellphonedb"
+        ]
+      }
+    },
+    "split_summary": {
+      "train": {
+        "samples": 7307,
+        "positive": 3654,
+        "negative": 3653,
+        "positive_by_ligand_type": {
+          "non_protein": 126,
+          "protein": 3528
+        }
+      },
+      "val": {
+        "samples": 913,
+        "positive": 443,
+        "negative": 470,
+        "positive_by_ligand_type": {
+          "non_protein": 8,
+          "protein": 435
+        }
+      },
+      "test": {
+        "samples": 914,
+        "positive": 470,
+        "negative": 444,
+        "positive_by_ligand_type": {
+          "non_protein": 14,
+          "protein": 456
+        }
+      }
+    },
+    "best_checkpoint_metrics": {
+      "train": {
+        "auc": 0.8115711853900589,
+        "ap": 0.8425382732768397
+      },
+      "val": {
+        "auc": 0.757461217040488,
+        "ap": 0.7844974749389197
+      },
+      "test": {
+        "auc": 0.7694700019168105,
+        "ap": 0.816190984600582
+      }
+    },
+    "last_epoch_metrics": {
+      "train": {
+        "auc": 0.8137617655656679,
+        "ap": 0.843353528935303
+      },
+      "val": {
+        "auc": 0.7269439508188847,
+        "ap": 0.7710089490823262
+      },
+      "test": {
+        "auc": 0.7355736055204141,
+        "ap": 0.8030980921469626
+      }
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 0.6189691424369812,
+        "train_auc": 0.8270566918253751,
+        "train_ap": 0.8431527322353329,
+        "val_auc": 0.7084433984919072,
+        "val_ap": 0.760442209629703
+      },
+      {
+        "epoch": 2,
+        "loss": 0.6075918674468994,
+        "train_auc": 0.8287606845098562,
+        "train_ap": 0.8444847596509695,
+        "val_auc": 0.712905239902022,
+        "val_ap": 0.7631448848330827
+      },
+      {
+        "epoch": 3,
+        "loss": 0.6018505692481995,
+        "train_auc": 0.8291857649447538,
+        "train_ap": 0.8448019594773041,
+        "val_auc": 0.7141203592526776,
+        "val_ap": 0.7642094641507653
+      },
+      {
+        "epoch": 4,
+        "loss": 0.5996578335762024,
+        "train_auc": 0.8283385633060439,
+        "train_ap": 0.8447017416958522,
+        "val_auc": 0.7153931127227319,
+        "val_ap": 0.764747433022534
+      },
+      {
+        "epoch": 5,
+        "loss": 0.5956486463546753,
+        "train_auc": 0.8269198554816422,
+        "train_ap": 0.8441183134020946,
+        "val_auc": 0.7151481677152874,
+        "val_ap": 0.7642659023562975
+      },
+      {
+        "epoch": 6,
+        "loss": 0.5945993065834045,
+        "train_auc": 0.8265090093228515,
+        "train_ap": 0.8437719220521686,
+        "val_auc": 0.723769271408674,
+        "val_ap": 0.7665594817999188
+      },
+      {
+        "epoch": 7,
+        "loss": 0.5938958525657654,
+        "train_auc": 0.8244595732324288,
+        "train_ap": 0.8433180896913908,
+        "val_auc": 0.7288386724941165,
+        "val_ap": 0.7684617049541879
+      },
+      {
+        "epoch": 8,
+        "loss": 0.5923831462860107,
+        "train_auc": 0.8239363886682576,
+        "train_ap": 0.843129344243653,
+        "val_auc": 0.727184092983046,
+        "val_ap": 0.7679170416783345
+      },
+      {
+        "epoch": 9,
+        "loss": 0.5921080112457275,
+        "train_auc": 0.8230021706521891,
+        "train_ap": 0.8429291401224654,
+        "val_auc": 0.7287930454829259,
+        "val_ap": 0.7709110770618527
+      },
+      {
+        "epoch": 10,
+        "loss": 0.5904906988143921,
+        "train_auc": 0.822854883353104,
+        "train_ap": 0.8428372613933001,
+        "val_auc": 0.7298832909082177,
+        "val_ap": 0.7711576848603747
+      },
+      {
+        "epoch": 11,
+        "loss": 0.5931747555732727,
+        "train_auc": 0.8229093481885236,
+        "train_ap": 0.8427796615104981,
+        "val_auc": 0.7289035108784401,
+        "val_ap": 0.7710515601097017
+      },
+      {
+        "epoch": 12,
+        "loss": 0.5912710428237915,
+        "train_auc": 0.8243142712402745,
+        "train_ap": 0.8435576498018661,
+        "val_auc": 0.7304236107775803,
+        "val_ap": 0.7698923258449486
+      },
+      {
+        "epoch": 13,
+        "loss": 0.5876380205154419,
+        "train_auc": 0.8254003090486095,
+        "train_ap": 0.8440934026135013,
+        "val_auc": 0.7315498775274962,
+        "val_ap": 0.7703942017236562
+      },
+      {
+        "epoch": 14,
+        "loss": 0.5901787877082825,
+        "train_auc": 0.825799805245136,
+        "train_ap": 0.844375221948428,
+        "val_auc": 0.7329330963930647,
+        "val_ap": 0.7706084875870733
+      },
+      {
+        "epoch": 15,
+        "loss": 0.5907437205314636,
+        "train_auc": 0.8252957245778451,
+        "train_ap": 0.8443412922558877,
+        "val_auc": 0.7337904039191201,
+        "val_ap": 0.7712554074794018
+      },
+      {
+        "epoch": 16,
+        "loss": 0.5885312557220459,
+        "train_auc": 0.8237140717506407,
+        "train_ap": 0.8435111291367253,
+        "val_auc": 0.7350103261130589,
+        "val_ap": 0.7724708050667868
+      },
+      {
+        "epoch": 17,
+        "loss": 0.5905455946922302,
+        "train_auc": 0.8217572333721554,
+        "train_ap": 0.8429626178484866,
+        "val_auc": 0.7367081312136785,
+        "val_ap": 0.7732232633921697
+      },
+      {
+        "epoch": 18,
+        "loss": 0.5886190533638,
+        "train_auc": 0.8221679671550821,
+        "train_ap": 0.8432423468203981,
+        "val_auc": 0.7344868161951875,
+        "val_ap": 0.7725279747239703
+      },
+      {
+        "epoch": 19,
+        "loss": 0.5879285335540771,
+        "train_auc": 0.8234508125599057,
+        "train_ap": 0.8440371414118293,
+        "val_auc": 0.7335142404303348,
+        "val_ap": 0.7727237881866641
+      },
+      {
+        "epoch": 20,
+        "loss": 0.588787317276001,
+        "train_auc": 0.8297412762991362,
+        "train_ap": 0.8466266353570441,
+        "val_auc": 0.7336679314153979,
+        "val_ap": 0.7725450324227567
+      },
+      {
+        "epoch": 21,
+        "loss": 0.5919598340988159,
+        "train_auc": 0.8289904931517399,
+        "train_ap": 0.8464541969802697,
+        "val_auc": 0.7391791940828971,
+        "val_ap": 0.7747600147619215
+      },
+      {
+        "epoch": 22,
+        "loss": 0.5887352228164673,
+        "train_auc": 0.8286917606466018,
+        "train_ap": 0.8464575222621019,
+        "val_auc": 0.7391383699149897,
+        "val_ap": 0.7751058920376428
+      },
+      {
+        "epoch": 23,
+        "loss": 0.5866772532463074,
+        "train_auc": 0.8257707748136022,
+        "train_ap": 0.8453169760906578,
+        "val_auc": 0.7395418087507805,
+        "val_ap": 0.7760082543546254
+      },
+      {
+        "epoch": 24,
+        "loss": 0.5879315733909607,
+        "train_auc": 0.822018769466309,
+        "train_ap": 0.8435200239438938,
+        "val_auc": 0.7347533739974065,
+        "val_ap": 0.7743017166455317
+      },
+      {
+        "epoch": 25,
+        "loss": 0.5888644456863403,
+        "train_auc": 0.8199830432312946,
+        "train_ap": 0.8430302826103329,
+        "val_auc": 0.7433936890639259,
+        "val_ap": 0.7778622006032893
+      },
+      {
+        "epoch": 26,
+        "loss": 0.5853415727615356,
+        "train_auc": 0.8227229166301445,
+        "train_ap": 0.844339536395324,
+        "val_auc": 0.7335046347437683,
+        "val_ap": 0.773201326654835
+      },
+      {
+        "epoch": 27,
+        "loss": 0.5842846632003784,
+        "train_auc": 0.8242990630400129,
+        "train_ap": 0.8452925783984621,
+        "val_auc": 0.7353969549973585,
+        "val_ap": 0.7736999752528562
+      },
+      {
+        "epoch": 28,
+        "loss": 0.5847175121307373,
+        "train_auc": 0.824261492042815,
+        "train_ap": 0.845435542005008,
+        "val_auc": 0.735493011863023,
+        "val_ap": 0.7738834799998391
+      },
+      {
+        "epoch": 29,
+        "loss": 0.5878298878669739,
+        "train_auc": 0.8240106316557415,
+        "train_ap": 0.845486058470761,
+        "val_auc": 0.7349502905720187,
+        "val_ap": 0.7737858634769663
+      },
+      {
+        "epoch": 30,
+        "loss": 0.5848803520202637,
+        "train_auc": 0.8238814368707608,
+        "train_ap": 0.8453888265652111,
+        "val_auc": 0.7362398539935642,
+        "val_ap": 0.7743793946775386
+      },
+      {
+        "epoch": 31,
+        "loss": 0.5843314528465271,
+        "train_auc": 0.8228437581425678,
+        "train_ap": 0.8449974037011516,
+        "val_auc": 0.7349887133182844,
+        "val_ap": 0.7737569465370896
+      },
+      {
+        "epoch": 32,
+        "loss": 0.5856175422668457,
+        "train_auc": 0.8271339315025656,
+        "train_ap": 0.8467511141739312,
+        "val_auc": 0.7342898996205753,
+        "val_ap": 0.7739526280606029
+      },
+      {
+        "epoch": 33,
+        "loss": 0.5849320888519287,
+        "train_auc": 0.8215747724276378,
+        "train_ap": 0.8445523861714104,
+        "val_auc": 0.7357811824600163,
+        "val_ap": 0.774333162643487
+      },
+      {
+        "epoch": 34,
+        "loss": 0.5852667689323425,
+        "train_auc": 0.8219937845658793,
+        "train_ap": 0.8448277143852473,
+        "val_auc": 0.7340953844676048,
+        "val_ap": 0.7731545575492359
+      },
+      {
+        "epoch": 35,
+        "loss": 0.5850846171379089,
+        "train_auc": 0.8244327528595536,
+        "train_ap": 0.8460745864993582,
+        "val_auc": 0.7333269295422891,
+        "val_ap": 0.7747137757546193
+      },
+      {
+        "epoch": 36,
+        "loss": 0.5833122134208679,
+        "train_auc": 0.8247141420230143,
+        "train_ap": 0.8462592350611906,
+        "val_auc": 0.7339993276019403,
+        "val_ap": 0.7754072090806656
+      },
+      {
+        "epoch": 37,
+        "loss": 0.5866589546203613,
+        "train_auc": 0.8227425074891022,
+        "train_ap": 0.8455855934692657,
+        "val_auc": 0.7343307237884827,
+        "val_ap": 0.7743298569429073
+      },
+      {
+        "epoch": 38,
+        "loss": 0.583642840385437,
+        "train_auc": 0.8214033617764137,
+        "train_ap": 0.8449424630416683,
+        "val_auc": 0.7347053455645742,
+        "val_ap": 0.7735221355640771
+      },
+      {
+        "epoch": 39,
+        "loss": 0.5868650674819946,
+        "train_auc": 0.8199886620244946,
+        "train_ap": 0.8444368713299669,
+        "val_auc": 0.7376662984486816,
+        "val_ap": 0.7745011176083701
+      },
+      {
+        "epoch": 40,
+        "loss": 0.5850203633308411,
+        "train_auc": 0.8225644292032805,
+        "train_ap": 0.8456439612963932,
+        "val_auc": 0.7361461985495413,
+        "val_ap": 0.7736973937799806
+      },
+      {
+        "epoch": 41,
+        "loss": 0.5860720276832581,
+        "train_auc": 0.8230520280771846,
+        "train_ap": 0.845892213918548,
+        "val_auc": 0.7357763796167331,
+        "val_ap": 0.7735798261471629
+      },
+      {
+        "epoch": 42,
+        "loss": 0.5835517644882202,
+        "train_auc": 0.8234120054282037,
+        "train_ap": 0.8460744687386633,
+        "val_auc": 0.7363311080159455,
+        "val_ap": 0.7738690918058848
+      },
+      {
+        "epoch": 43,
+        "loss": 0.5857574939727783,
+        "train_auc": 0.8234437703390949,
+        "train_ap": 0.8461054246631461,
+        "val_auc": 0.7364847990010086,
+        "val_ap": 0.7739137877607865
+      },
+      {
+        "epoch": 44,
+        "loss": 0.5836119055747986,
+        "train_auc": 0.8216210712836066,
+        "train_ap": 0.8455966741394163,
+        "val_auc": 0.7360381345756688,
+        "val_ap": 0.7761360186282631
+      },
+      {
+        "epoch": 45,
+        "loss": 0.5850085020065308,
+        "train_auc": 0.8204732267500705,
+        "train_ap": 0.8450612471940715,
+        "val_auc": 0.7359468805532875,
+        "val_ap": 0.7763775431036593
+      },
+      {
+        "epoch": 46,
+        "loss": 0.5843965411186218,
+        "train_auc": 0.8221981588038773,
+        "train_ap": 0.8457599430346685,
+        "val_auc": 0.7359588876614956,
+        "val_ap": 0.775448783624482
+      },
+      {
+        "epoch": 47,
+        "loss": 0.5830621123313904,
+        "train_auc": 0.8231791251793706,
+        "train_ap": 0.8462041742327939,
+        "val_auc": 0.7364655876278757,
+        "val_ap": 0.7758104311739532
+      },
+      {
+        "epoch": 48,
+        "loss": 0.5849019289016724,
+        "train_auc": 0.823983099569061,
+        "train_ap": 0.8466592141255863,
+        "val_auc": 0.735152009989914,
+        "val_ap": 0.7746778617432785
+      },
+      {
+        "epoch": 49,
+        "loss": 0.5841899514198303,
+        "train_auc": 0.8186510146566596,
+        "train_ap": 0.8448128902038834,
+        "val_auc": 0.7473752461457183,
+        "val_ap": 0.7786907853929917
+      },
+      {
+        "epoch": 50,
+        "loss": 0.5859113335609436,
+        "train_auc": 0.8226562402841701,
+        "train_ap": 0.8460151935760788,
+        "val_auc": 0.7355458431391384,
+        "val_ap": 0.7754550874613213
+      },
+      {
+        "epoch": 51,
+        "loss": 0.5844830274581909,
+        "train_auc": 0.8204563329118489,
+        "train_ap": 0.8453464479798752,
+        "val_auc": 0.7352240526391624,
+        "val_ap": 0.775539261505472
+      },
+      {
+        "epoch": 52,
+        "loss": 0.585731029510498,
+        "train_auc": 0.8210653726361176,
+        "train_ap": 0.8455384578993627,
+        "val_auc": 0.7339849190720906,
+        "val_ap": 0.7743901159367581
+      },
+      {
+        "epoch": 53,
+        "loss": 0.5845685601234436,
+        "train_auc": 0.8186422493392673,
+        "train_ap": 0.8445851609532199,
+        "val_auc": 0.7286273473896546,
+        "val_ap": 0.772742064184152
+      },
+      {
+        "epoch": 54,
+        "loss": 0.5853989124298096,
+        "train_auc": 0.8229017440883928,
+        "train_ap": 0.8463242774364124,
+        "val_auc": 0.7343595408481821,
+        "val_ap": 0.7746761122956531
+      },
+      {
+        "epoch": 55,
+        "loss": 0.5843132734298706,
+        "train_auc": 0.82236222756532,
+        "train_ap": 0.8462054648518136,
+        "val_auc": 0.7340593631429806,
+        "val_ap": 0.7746671034996211
+      },
+      {
+        "epoch": 56,
+        "loss": 0.5829939246177673,
+        "train_auc": 0.820291889564193,
+        "train_ap": 0.8455282485445788,
+        "val_auc": 0.7347629796839729,
+        "val_ap": 0.7721404219541335
+      },
+      {
+        "epoch": 57,
+        "loss": 0.5850098133087158,
+        "train_auc": 0.8179163387164369,
+        "train_ap": 0.8445821538032241,
+        "val_auc": 0.736395946400269,
+        "val_ap": 0.7752798971421758
+      },
+      {
+        "epoch": 58,
+        "loss": 0.584868848323822,
+        "train_auc": 0.8181581341171474,
+        "train_ap": 0.8445011477267826,
+        "val_auc": 0.7360645502137265,
+        "val_ap": 0.774771946235682
+      },
+      {
+        "epoch": 59,
+        "loss": 0.5829505324363708,
+        "train_auc": 0.8192446588875598,
+        "train_ap": 0.8449362745772933,
+        "val_auc": 0.7353945535757168,
+        "val_ap": 0.7736463496019678
+      },
+      {
+        "epoch": 60,
+        "loss": 0.5830172896385193,
+        "train_auc": 0.820359090330866,
+        "train_ap": 0.8455035632866613,
+        "val_auc": 0.7364944046875751,
+        "val_ap": 0.7747265889173925
+      },
+      {
+        "epoch": 61,
+        "loss": 0.5820549726486206,
+        "train_auc": 0.8204096969282881,
+        "train_ap": 0.8455162186535642,
+        "val_auc": 0.7345180346765285,
+        "val_ap": 0.776739821756781
+      },
+      {
+        "epoch": 62,
+        "loss": 0.5850340723991394,
+        "train_auc": 0.8203904057383011,
+        "train_ap": 0.8453923159726229,
+        "val_auc": 0.7332548868930406,
+        "val_ap": 0.7750873602431639
+      },
+      {
+        "epoch": 63,
+        "loss": 0.584185004234314,
+        "train_auc": 0.8196517966428385,
+        "train_ap": 0.8451977185559388,
+        "val_auc": 0.7332308726766246,
+        "val_ap": 0.7740615576809454
+      },
+      {
+        "epoch": 64,
+        "loss": 0.5828258395195007,
+        "train_auc": 0.8169331248236635,
+        "train_ap": 0.8437395384600045,
+        "val_auc": 0.7338456366168772,
+        "val_ap": 0.7736915484808256
+      },
+      {
+        "epoch": 65,
+        "loss": 0.5828842520713806,
+        "train_auc": 0.8171364876788855,
+        "train_ap": 0.843893522130803,
+        "val_auc": 0.7348422265981461,
+        "val_ap": 0.7745123709482974
+      },
+      {
+        "epoch": 66,
+        "loss": 0.5854721665382385,
+        "train_auc": 0.8176011993351544,
+        "train_ap": 0.8443543299315098,
+        "val_auc": 0.7383771192545987,
+        "val_ap": 0.7768224299571569
+      },
+      {
+        "epoch": 67,
+        "loss": 0.5834488272666931,
+        "train_auc": 0.8168077882766802,
+        "train_ap": 0.8441036983395573,
+        "val_auc": 0.724777868498151,
+        "val_ap": 0.7712269041907944
+      },
+      {
+        "epoch": 68,
+        "loss": 0.5837193727493286,
+        "train_auc": 0.8210399007736104,
+        "train_ap": 0.8458964354987939,
+        "val_auc": 0.7342778925123673,
+        "val_ap": 0.7745477786769053
+      },
+      {
+        "epoch": 69,
+        "loss": 0.5854318737983704,
+        "train_auc": 0.8197213947612769,
+        "train_ap": 0.8451590085395199,
+        "val_auc": 0.7327601940348687,
+        "val_ap": 0.773746940286321
+      },
+      {
+        "epoch": 70,
+        "loss": 0.5828847885131836,
+        "train_auc": 0.8149274778615802,
+        "train_ap": 0.8434824692927878,
+        "val_auc": 0.7280966332068585,
+        "val_ap": 0.772807627438093
+      },
+      {
+        "epoch": 71,
+        "loss": 0.5806264877319336,
+        "train_auc": 0.817900868305826,
+        "train_ap": 0.8444611962093926,
+        "val_auc": 0.7336247058258489,
+        "val_ap": 0.7743467190549936
+      },
+      {
+        "epoch": 72,
+        "loss": 0.5823883414268494,
+        "train_auc": 0.8219878286450872,
+        "train_ap": 0.846210103660483,
+        "val_auc": 0.7319196964603045,
+        "val_ap": 0.7737608486431412
+      },
+      {
+        "epoch": 73,
+        "loss": 0.5825759768486023,
+        "train_auc": 0.8223700189585574,
+        "train_ap": 0.8464467329607681,
+        "val_auc": 0.7323327409826618,
+        "val_ap": 0.7742141522421772
+      },
+      {
+        "epoch": 74,
+        "loss": 0.5831069946289062,
+        "train_auc": 0.820870250677589,
+        "train_ap": 0.8460329154287428,
+        "val_auc": 0.7318356467028481,
+        "val_ap": 0.774587441126609
+      },
+      {
+        "epoch": 75,
+        "loss": 0.5831695795059204,
+        "train_auc": 0.8178137770112246,
+        "train_ap": 0.8447343117514119,
+        "val_auc": 0.7447937178809856,
+        "val_ap": 0.778255876567191
+      },
+      {
+        "epoch": 76,
+        "loss": 0.5811610817909241,
+        "train_auc": 0.8158416180566138,
+        "train_ap": 0.8436714427750548,
+        "val_auc": 0.7347485711541233,
+        "val_ap": 0.7742062233558111
+      },
+      {
+        "epoch": 77,
+        "loss": 0.5842771530151367,
+        "train_auc": 0.816430205373634,
+        "train_ap": 0.8440064915903152,
+        "val_auc": 0.7346813313481582,
+        "val_ap": 0.7755477009011651
+      },
+      {
+        "epoch": 78,
+        "loss": 0.5812071561813354,
+        "train_auc": 0.8173850256314362,
+        "train_ap": 0.8447157721546057,
+        "val_auc": 0.7351760242063301,
+        "val_ap": 0.77588232238044
+      },
+      {
+        "epoch": 79,
+        "loss": 0.5811966061592102,
+        "train_auc": 0.8178306333908248,
+        "train_ap": 0.844778481944929,
+        "val_auc": 0.7341506171653619,
+        "val_ap": 0.7758163146548998
+      },
+      {
+        "epoch": 80,
+        "loss": 0.5817893743515015,
+        "train_auc": 0.816468338250152,
+        "train_ap": 0.8441614539033061,
+        "val_auc": 0.7353081023966188,
+        "val_ap": 0.7749982935609777
+      },
+      {
+        "epoch": 81,
+        "loss": 0.5811154842376709,
+        "train_auc": 0.8154933652540721,
+        "train_ap": 0.8436994331307313,
+        "val_auc": 0.7364055520868354,
+        "val_ap": 0.7752141131334974
+      },
+      {
+        "epoch": 82,
+        "loss": 0.581504225730896,
+        "train_auc": 0.8155217214304219,
+        "train_ap": 0.843811201820836,
+        "val_auc": 0.7356394985831612,
+        "val_ap": 0.774592109415234
+      },
+      {
+        "epoch": 83,
+        "loss": 0.5850659608840942,
+        "train_auc": 0.8150597442535104,
+        "train_ap": 0.8435073678025357,
+        "val_auc": 0.7331444214975266,
+        "val_ap": 0.772625769429243
+      },
+      {
+        "epoch": 84,
+        "loss": 0.5795300602912903,
+        "train_auc": 0.8147407466342305,
+        "train_ap": 0.8433321865400071,
+        "val_auc": 0.7338552423034437,
+        "val_ap": 0.7728903610625245
+      },
+      {
+        "epoch": 85,
+        "loss": 0.5823665857315063,
+        "train_auc": 0.8158868306125638,
+        "train_ap": 0.8438805709116771,
+        "val_auc": 0.7355074203928725,
+        "val_ap": 0.7765967624775468
+      },
+      {
+        "epoch": 86,
+        "loss": 0.5819945931434631,
+        "train_auc": 0.8115711853900589,
+        "train_ap": 0.8425382732768397,
+        "val_auc": 0.757461217040488,
+        "val_ap": 0.7844974749389197
+      },
+      {
+        "epoch": 87,
+        "loss": 0.5815277099609375,
+        "train_auc": 0.8184303833770026,
+        "train_ap": 0.8453745422741984,
+        "val_auc": 0.7351039815570818,
+        "val_ap": 0.7759639643685735
+      },
+      {
+        "epoch": 88,
+        "loss": 0.5829117894172668,
+        "train_auc": 0.8159141004888949,
+        "train_ap": 0.844085301318131,
+        "val_auc": 0.7347581768406897,
+        "val_ap": 0.7759013587483895
+      },
+      {
+        "epoch": 89,
+        "loss": 0.5813890695571899,
+        "train_auc": 0.8144450857360417,
+        "train_ap": 0.8433283792963788,
+        "val_auc": 0.7355986744152538,
+        "val_ap": 0.7757441621311704
+      },
+      {
+        "epoch": 90,
+        "loss": 0.5817685127258301,
+        "train_auc": 0.8145716958761504,
+        "train_ap": 0.8434743985177775,
+        "val_auc": 0.7356322943182364,
+        "val_ap": 0.775276132705236
+      },
+      {
+        "epoch": 91,
+        "loss": 0.5806902050971985,
+        "train_auc": 0.8166744355847313,
+        "train_ap": 0.8447095416249812,
+        "val_auc": 0.7356611113779358,
+        "val_ap": 0.7751764826000346
+      },
+      {
+        "epoch": 92,
+        "loss": 0.5818911790847778,
+        "train_auc": 0.8204692561362091,
+        "train_ap": 0.8465890697583204,
+        "val_auc": 0.7357859853032995,
+        "val_ap": 0.7761880656362985
+      },
+      {
+        "epoch": 93,
+        "loss": 0.5833004117012024,
+        "train_auc": 0.8193366947201773,
+        "train_ap": 0.8461409040720153,
+        "val_auc": 0.7363671293405696,
+        "val_ap": 0.7750167637354295
+      },
+      {
+        "epoch": 94,
+        "loss": 0.58246910572052,
+        "train_auc": 0.815528801109854,
+        "train_ap": 0.8440938664537762,
+        "val_auc": 0.7366697084674128,
+        "val_ap": 0.7766321323390942
+      },
+      {
+        "epoch": 95,
+        "loss": 0.582151472568512,
+        "train_auc": 0.8139296551064866,
+        "train_ap": 0.8436484876619416,
+        "val_auc": 0.7363935449786273,
+        "val_ap": 0.775736116005127
+      },
+      {
+        "epoch": 96,
+        "loss": 0.5834860801696777,
+        "train_auc": 0.8132466346050835,
+        "train_ap": 0.8434334844606103,
+        "val_auc": 0.7434537246049662,
+        "val_ap": 0.7782180555935985
+      },
+      {
+        "epoch": 97,
+        "loss": 0.5792919993400574,
+        "train_auc": 0.832536326247211,
+        "train_ap": 0.850600097163907,
+        "val_auc": 0.7336030930310744,
+        "val_ap": 0.7745779882110159
+      },
+      {
+        "epoch": 98,
+        "loss": 0.5818931460380554,
+        "train_auc": 0.8207087665610183,
+        "train_ap": 0.8468597802735738,
+        "val_auc": 0.7357427597137506,
+        "val_ap": 0.7743420094695154
+      },
+      {
+        "epoch": 99,
+        "loss": 0.5825040340423584,
+        "train_auc": 0.8163409040203738,
+        "train_ap": 0.8448440495945262,
+        "val_auc": 0.7385788386724941,
+        "val_ap": 0.776501170572573
+      },
+      {
+        "epoch": 100,
+        "loss": 0.5798883438110352,
+        "train_auc": 0.8137617655656679,
+        "train_ap": 0.843353528935303,
+        "val_auc": 0.7269439508188847,
+        "val_ap": 0.7710089490823262
+      }
+    ]
+  },
+  "data_summary": {
+    "processed": {
+      "raw_support": {
+        "protein_pairs_total": 4419,
+        "protein_priority_breakdown": {
+          "tier_a_core": 1075,
+          "tier_b_expand": 1728,
+          "tier_c_observe": 1616
+        },
+        "non_protein_pairs_total": 148
+      },
+      "selection": {
+        "include_protein_priorities": [],
+        "selected_protein_pairs": 4419
+      },
+      "organs": {
+        "total": 1
+      },
+      "cell_types": {
+        "total": 7
+      },
+      "cell_receptors": {
+        "total": 24
+      },
+      "ligands": {
+        "total": 1239,
+        "by_type": {
+          "non_protein": 60,
+          "protein": 1179
+        }
+      },
+      "receptors": {
+        "total": 1069
+      },
+      "lr_pairs": {
+        "total": 4567,
+        "protein": 4419,
+        "non_protein": 148
+      },
+      "lr_source_evidence": {
+        "total": 6089
+      }
+    },
+    "gnn": {
+      "node_tables": {
+        "ligands": 1239,
+        "receptors": 1069,
+        "ligand_feature_columns": [
+          "feat_is_protein",
+          "feat_is_non_protein",
+          "feat_has_gene_symbol",
+          "feat_has_chebi_id",
+          "feat_has_proxy_gene_symbol",
+          "feat_source_connectome",
+          "feat_source_legacy",
+          "feat_source_cellphonedb",
+          "feat_out_degree"
+        ],
+        "receptor_feature_columns": [
+          "feat_in_cell_receptors",
+          "feat_in_degree_total",
+          "feat_in_degree_protein",
+          "feat_in_degree_non_protein",
+          "feat_has_protein_edges",
+          "feat_has_non_protein_edges",
+          "feat_source_connectome",
+          "feat_source_legacy",
+          "feat_source_cellphonedb"
+        ],
+        "ligand_type_breakdown": {
+          "non_protein": 60,
+          "protein": 1179
+        }
+      },
+      "edge_table": {
+        "total": 4567,
+        "by_ligand_type": {
+          "non_protein": 148,
+          "protein": 4419
+        }
+      },
+      "cell_readout": {
+        "cell_receptors": 24,
+        "receptors_with_cell_mapping": 24,
+        "receptor_cell_mapping_ratio": 0.02245088868101029
+      },
+      "graph": {
+        "node_types": [
+          "ligand",
+          "receptor"
+        ],
+        "edge_types": [
+          "binds",
+          "rev_binds"
+        ]
+      },
+      "source": {
+        "processed_dir": "/home/sakura0329/projects/VEVs/data/processed/v1",
+        "output_dir": "/home/sakura0329/projects/VEVs/data/processed/v1/gnn_v1"
+      }
+    }
+  },
+  "prediction_demo": {
+    "default_pair": {
+      "ligand_id": "lig_protein_a2m",
+      "receptor_id": "rec_lrp1"
+    },
+    "ligands": [
+      {
+        "ligand_id": "lig_protein_a2m",
+        "label": "A2M",
+        "ligand_type": "protein",
+        "source_db": "ConnectomeDB2025;legacy_labels",
+        "gene_symbol": "A2M",
+        "proxy_gene_symbol": "",
+        "chebi_id": "",
+        "molecule_class": "",
+        "pmid_count": 4,
+        "pmid_preview": [
+          "10652313",
+          "12194978",
+          "1702392"
+        ],
+        "story": "Protein ligand example with strong curated evidence and a classic uptake receptor partner."
+      },
+      {
+        "ligand_id": "lig_protein_apoe",
+        "label": "APOE",
+        "ligand_type": "protein",
+        "source_db": "ConnectomeDB2025;legacy_labels",
+        "gene_symbol": "APOE",
+        "proxy_gene_symbol": "",
+        "chebi_id": "",
+        "molecule_class": "",
+        "pmid_count": 27,
+        "pmid_preview": [
+          "11294867",
+          "11327878",
+          "11421580"
+        ],
+        "story": "Protein ligand with multiple lipid-transport-related receptors, useful for high-score comparison."
+      },
+      {
+        "ligand_id": "lig_protein_sema3f",
+        "label": "SEMA3F",
+        "ligand_type": "protein",
+        "source_db": "CellPhoneDB;ConnectomeDB2025;legacy_labels",
+        "gene_symbol": "SEMA3F",
+        "proxy_gene_symbol": "",
+        "chebi_id": "",
+        "molecule_class": "",
+        "pmid_count": 8,
+        "pmid_preview": [
+          "11239433",
+          "15721238",
+          "15802023"
+        ],
+        "story": "Protein ligand from the semaphorin family, convenient for demonstrating receptor specificity."
+      },
+      {
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "label": "Acetylcholine",
+        "ligand_type": "non_protein",
+        "source_db": "CellPhoneDB",
+        "gene_symbol": "",
+        "proxy_gene_symbol": "CHAT",
+        "chebi_id": "CHEBI:15355",
+        "molecule_class": "Acetylcholine",
+        "pmid_count": 0,
+        "pmid_preview": [],
+        "story": "Non-protein ligand example that proves the pipeline is not limited to protein-only LR pairs."
+      }
+    ],
+    "receptors": [
+      {
+        "receptor_id": "rec_lrp1",
+        "label": "LRP1",
+        "gene_symbol": "LRP1",
+        "story": "High-frequency uptake receptor often used as a positive comparison target."
+      },
+      {
+        "receptor_id": "rec_ldlr",
+        "label": "LDLR",
+        "gene_symbol": "LDLR",
+        "story": "A classical lipid uptake receptor that pairs well with APOE for demonstration."
+      },
+      {
+        "receptor_id": "rec_trem2",
+        "label": "TREM2",
+        "gene_symbol": "TREM2",
+        "story": "Immune-related receptor that helps show cross-context protein pair scoring."
+      },
+      {
+        "receptor_id": "rec_nrp1",
+        "label": "NRP1",
+        "gene_symbol": "NRP1",
+        "story": "Semaphorin co-receptor useful for a known-positive contrast with SEMA3F."
+      },
+      {
+        "receptor_id": "rec_plxna3",
+        "label": "PLXNA3",
+        "gene_symbol": "PLXNA3",
+        "story": "Semaphorin receptor that produces another recognizable known-positive pair."
+      },
+      {
+        "receptor_id": "rec_chrm1",
+        "label": "CHRM1",
+        "gene_symbol": "CHRM1",
+        "story": "A muscarinic receptor that provides an intuitive non-protein example with acetylcholine."
+      }
+    ],
+    "pairs": [
+      {
+        "pair_key": "lig_protein_a2m__rec_lrp1",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "A2M",
+        "receptor_label": "LRP1",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": true,
+        "note": "已知阳性配对，同时具备 ConnectomeDB 与 legacy labels 的整理证据。",
+        "video_rank": 0
+      },
+      {
+        "pair_key": "lig_protein_a2m__rec_ldlr",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_ldlr",
+        "ligand_label": "A2M",
+        "receptor_label": "LDLR",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_a2m__rec_trem2",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_trem2",
+        "ligand_label": "A2M",
+        "receptor_label": "TREM2",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_a2m__rec_nrp1",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "A2M",
+        "receptor_label": "NRP1",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_a2m__rec_plxna3",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_plxna3",
+        "ligand_label": "A2M",
+        "receptor_label": "PLXNA3",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_a2m__rec_chrm1",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_chrm1",
+        "ligand_label": "A2M",
+        "receptor_label": "CHRM1",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_lrp1",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "APOE",
+        "receptor_label": "LRP1",
+        "ligand_type": "protein",
+        "score": 0.999888,
+        "is_known_pair": true,
+        "note": "该配对已存在于整理后的阳性 LR 表中，可作为模型训练与展示样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_ldlr",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_ldlr",
+        "ligand_label": "APOE",
+        "receptor_label": "LDLR",
+        "ligand_type": "protein",
+        "score": 0.981065,
+        "is_known_pair": true,
+        "note": "已知阳性配对，适合解释类脂运输相关的经典结合关系。",
+        "video_rank": 1
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_trem2",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_trem2",
+        "ligand_label": "APOE",
+        "receptor_label": "TREM2",
+        "ligand_type": "protein",
+        "score": 0.874768,
+        "is_known_pair": true,
+        "note": "已知阳性配对，可补充免疫受体场景下的展示案例。",
+        "video_rank": 2
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_nrp1",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "APOE",
+        "receptor_label": "NRP1",
+        "ligand_type": "protein",
+        "score": 0.986776,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_plxna3",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_plxna3",
+        "ligand_label": "APOE",
+        "receptor_label": "PLXNA3",
+        "ligand_type": "protein",
+        "score": 0.723738,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_chrm1",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_chrm1",
+        "ligand_label": "APOE",
+        "receptor_label": "CHRM1",
+        "ligand_type": "protein",
+        "score": 0.575526,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_lrp1",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "LRP1",
+        "ligand_type": "protein",
+        "score": 0.984128,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_ldlr",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_ldlr",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "LDLR",
+        "ligand_type": "protein",
+        "score": 0.857037,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_trem2",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_trem2",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "TREM2",
+        "ligand_type": "protein",
+        "score": 0.707209,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_nrp1",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "NRP1",
+        "ligand_type": "protein",
+        "score": 0.876158,
+        "is_known_pair": true,
+        "note": "已知阳性配对，适合说明 semaphorin 家族的受体特异性。",
+        "video_rank": 3
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_plxna3",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_plxna3",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "PLXNA3",
+        "ligand_type": "protein",
+        "score": 0.607533,
+        "is_known_pair": true,
+        "note": "已知阳性配对，可与同一配体的 NRP1 案例形成对照。",
+        "video_rank": 4
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_chrm1",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_chrm1",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "CHRM1",
+        "ligand_type": "protein",
+        "score": 0.534484,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_lrp1",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "LRP1",
+        "ligand_type": "non_protein",
+        "score": 0.867542,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_ldlr",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_ldlr",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "LDLR",
+        "ligand_type": "non_protein",
+        "score": 0.693256,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_trem2",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_trem2",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "TREM2",
+        "ligand_type": "non_protein",
+        "score": 0.599009,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_nrp1",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "NRP1",
+        "ligand_type": "non_protein",
+        "score": 0.70894,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_plxna3",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_plxna3",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "PLXNA3",
+        "ligand_type": "non_protein",
+        "score": 0.549533,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_chrm1",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_chrm1",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "CHRM1",
+        "ligand_type": "non_protein",
+        "score": 0.515678,
+        "is_known_pair": true,
+        "note": "来自 CellPhoneDB 的已知非蛋白阳性配对，可展示流程并不限于蛋白配体。",
+        "video_rank": 5
+      }
+    ],
+    "featured_pairs": [
+      {
+        "pair_key": "lig_protein_a2m__rec_lrp1",
+        "ligand_id": "lig_protein_a2m",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "A2M",
+        "receptor_label": "LRP1",
+        "ligand_type": "protein",
+        "score": 0.5,
+        "is_known_pair": true,
+        "note": "已知阳性配对，同时具备 ConnectomeDB 与 legacy labels 的整理证据。",
+        "video_rank": 0
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_ldlr",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_ldlr",
+        "ligand_label": "APOE",
+        "receptor_label": "LDLR",
+        "ligand_type": "protein",
+        "score": 0.981065,
+        "is_known_pair": true,
+        "note": "已知阳性配对，适合解释类脂运输相关的经典结合关系。",
+        "video_rank": 1
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_trem2",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_trem2",
+        "ligand_label": "APOE",
+        "receptor_label": "TREM2",
+        "ligand_type": "protein",
+        "score": 0.874768,
+        "is_known_pair": true,
+        "note": "已知阳性配对，可补充免疫受体场景下的展示案例。",
+        "video_rank": 2
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_nrp1",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "NRP1",
+        "ligand_type": "protein",
+        "score": 0.876158,
+        "is_known_pair": true,
+        "note": "已知阳性配对，适合说明 semaphorin 家族的受体特异性。",
+        "video_rank": 3
+      },
+      {
+        "pair_key": "lig_protein_sema3f__rec_plxna3",
+        "ligand_id": "lig_protein_sema3f",
+        "receptor_id": "rec_plxna3",
+        "ligand_label": "SEMA3F",
+        "receptor_label": "PLXNA3",
+        "ligand_type": "protein",
+        "score": 0.607533,
+        "is_known_pair": true,
+        "note": "已知阳性配对，可与同一配体的 NRP1 案例形成对照。",
+        "video_rank": 4
+      },
+      {
+        "pair_key": "lig_nonprotein_acetylcholine_chat_chebi_15355__rec_chrm1",
+        "ligand_id": "lig_nonprotein_acetylcholine_chat_chebi_15355",
+        "receptor_id": "rec_chrm1",
+        "ligand_label": "Acetylcholine",
+        "receptor_label": "CHRM1",
+        "ligand_type": "non_protein",
+        "score": 0.515678,
+        "is_known_pair": true,
+        "note": "来自 CellPhoneDB 的已知非蛋白阳性配对，可展示流程并不限于蛋白配体。",
+        "video_rank": 5
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_lrp1",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_lrp1",
+        "ligand_label": "APOE",
+        "receptor_label": "LRP1",
+        "ligand_type": "protein",
+        "score": 0.999888,
+        "is_known_pair": true,
+        "note": "该配对已存在于整理后的阳性 LR 表中，可作为模型训练与展示样例。",
+        "video_rank": 999
+      },
+      {
+        "pair_key": "lig_protein_apoe__rec_nrp1",
+        "ligand_id": "lig_protein_apoe",
+        "receptor_id": "rec_nrp1",
+        "ligand_label": "APOE",
+        "receptor_label": "NRP1",
+        "ligand_type": "protein",
+        "score": 0.986776,
+        "is_known_pair": false,
+        "note": "该配对不在当前整理的阳性 LR 表中，适合在演示中作为对照探索样例。",
+        "video_rank": 999
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""Minimal heterograph GNN stack for ligand-receptor link prediction."""
+"""用于配体-受体连接预测的最小异构图神经网络实现。"""
 
 from __future__ import annotations
 
@@ -51,6 +51,10 @@ LR_EDGE_TYPE = (LIGAND_NODE_TYPE, LR_EDGE_NAME, RECEPTOR_NODE_TYPE)
 LR_REVERSE_EDGE_TYPE = (RECEPTOR_NODE_TYPE, LR_REVERSE_EDGE_NAME, LIGAND_NODE_TYPE)
 
 
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 @dataclass
 class LinkPredictionDataset:
     graph: dgl.DGLHeteroGraph
@@ -73,10 +77,10 @@ class LinkPredictionDataset:
 def _read_node_table(path: str | Path, id_column: str) -> tuple[pd.DataFrame, list[str]]:
     frame = pd.read_csv(path)
     if id_column not in frame.columns:
-        raise ValueError(f"{Path(path).name} missing required column {id_column}")
+        raise ValueError(f"{Path(path).name} 缺少必需列 {id_column}")
     feature_columns = [column for column in frame.columns if column.startswith("feat_")]
     if not feature_columns:
-        raise ValueError(f"{Path(path).name} must contain feat_ columns")
+        raise ValueError(f"{Path(path).name} 必须包含 feat_ 特征列")
     return frame, feature_columns
 
 
@@ -113,7 +117,8 @@ def load_positive_edges(
     labels = pd.read_csv(edges_path)
     required_columns = {"ligand_node_id", "receptor_node_id", "ligand_type"}
     if not required_columns.issubset(labels.columns):
-        raise ValueError(f"{Path(edges_path).name} missing columns: {sorted(required_columns - set(labels.columns))}")
+        missing_columns = sorted(required_columns - set(labels.columns))
+        raise ValueError(f"{Path(edges_path).name} 缺少列：{missing_columns}")
 
     edges: set[tuple[int, int, str]] = set()
     ligand_ids: set[int] = set()
@@ -324,7 +329,7 @@ class LinkPredictorGCN(nn.Module):
     ) -> None:
         super().__init__()
         if num_layers < 1:
-            raise ValueError("num_layers must be at least 1")
+            raise ValueError("num_layers 至少必须为 1")
         self.hidden_dim = int(hidden_dim)
         self.dropout = float(dropout)
         self.input_projections = nn.ModuleDict(
@@ -489,31 +494,23 @@ def save_checkpoint(
         checkpoint_path / "train_pos_edges.pt",
     )
     torch.save(dataset.node_features, checkpoint_path / "node_features.pt")
-    (checkpoint_path / "node_mapping.json").write_text(
-        json.dumps(
-            {
-                "ligand_id": dataset.ligand_mapping,
-                "receptor_id": dataset.receptor_mapping,
-                "ligand_gene_symbol": dataset.ligand_gene_mapping,
-                "receptor_gene_symbol": dataset.receptor_gene_mapping,
-            },
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
+    _write_json(
+        checkpoint_path / "node_mapping.json",
+        {
+            "ligand_id": dataset.ligand_mapping,
+            "receptor_id": dataset.receptor_mapping,
+            "ligand_gene_symbol": dataset.ligand_gene_mapping,
+            "receptor_gene_symbol": dataset.receptor_gene_mapping,
+        },
     )
-    (checkpoint_path / "config.json").write_text(
-        json.dumps(
-            _config_payload(
-                dataset,
-                hidden_dim=hidden_dim,
-                num_layers=num_layers,
-                dropout=dropout,
-            ),
-            ensure_ascii=False,
-            indent=2,
+    _write_json(
+        checkpoint_path / "config.json",
+        _config_payload(
+            dataset,
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            dropout=dropout,
         ),
-        encoding="utf-8",
     )
 
 
@@ -692,14 +689,8 @@ def train_model(
             "neg_ratio": int(neg_ratio),
         },
     }
-    (checkpoint_path / "history.json").write_text(
-        json.dumps(history_payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    (checkpoint_path / "summary.json").write_text(
-        json.dumps(summary_payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _write_json(checkpoint_path / "history.json", history_payload)
+    _write_json(checkpoint_path / "summary.json", summary_payload)
     return model, dataset
 
 
@@ -748,11 +739,11 @@ class GNNBindingPredictor:
 
 
 def build_train_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Train the first ligand-receptor heterograph GNN.")
-    parser.add_argument("--ligand-nodes-path", default=str(DEFAULT_LIGAND_NODES_PATH))
-    parser.add_argument("--receptor-nodes-path", default=str(DEFAULT_RECEPTOR_NODES_PATH))
-    parser.add_argument("--edges-path", default=str(DEFAULT_EDGES_PATH))
-    parser.add_argument("--checkpoint-dir", default=str(DEFAULT_CHECKPOINT_DIR))
+    parser = argparse.ArgumentParser(description="训练配体-受体异构图神经网络模型。")
+    parser.add_argument("--ligand-nodes-path", type=Path, default=DEFAULT_LIGAND_NODES_PATH)
+    parser.add_argument("--receptor-nodes-path", type=Path, default=DEFAULT_RECEPTOR_NODES_PATH)
+    parser.add_argument("--edges-path", type=Path, default=DEFAULT_EDGES_PATH)
+    parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_CHECKPOINT_DIR)
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--hidden-dim", type=int, default=DEFAULT_HIDDEN_DIM)
     parser.add_argument("--num-layers", type=int, default=DEFAULT_NUM_LAYERS)
@@ -785,20 +776,20 @@ def train_main() -> None:
 
 
 def build_predict_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Predict one ligand-receptor binding probability.")
-    parser.add_argument("ligand", help="Ligand key. Prefer ligand_id, e.g. lig_protein_sema3f")
-    parser.add_argument("receptor", help="Receptor key. Prefer receptor_id, e.g. rec_plxna3")
+    parser = argparse.ArgumentParser(description="预测单个配体-受体组合的结合概率。")
+    parser.add_argument("ligand", help="配体键，优先使用 ligand_id，例如 lig_protein_sema3f")
+    parser.add_argument("receptor", help="受体键，优先使用 receptor_id，例如 rec_plxna3")
     parser.add_argument(
         "--ligand-gene-symbol",
         default="",
-        help="Optional protein ligand gene symbol fallback for protein ligands.",
+        help="可选的蛋白配体基因符号回退值。",
     )
     parser.add_argument(
         "--receptor-gene-symbol",
         default="",
-        help="Optional receptor gene symbol fallback.",
+        help="可选的受体基因符号回退值。",
     )
-    parser.add_argument("--checkpoint-dir", default=str(DEFAULT_CHECKPOINT_DIR))
+    parser.add_argument("--checkpoint-dir", type=Path, default=DEFAULT_CHECKPOINT_DIR)
     return parser
 
 

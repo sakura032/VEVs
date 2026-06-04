@@ -1,4 +1,4 @@
-"""Direct raw-to-processed and processed-to-GNN data pipeline for LR-GNN."""
+"""LR-GNN 从原始数据到结构化表、再到图输入的全流程数据管线。"""
 
 from __future__ import annotations
 
@@ -205,6 +205,10 @@ def _safe_key(value: str) -> str:
 def _hashed_id(prefix: str, *parts: str) -> str:
     digest = hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()[:12]
     return f"{prefix}_{digest}"
+
+
+def _build_safe_id(prefix: str, *parts: str) -> str:
+    return "_".join((prefix, *(_safe_key(part) for part in parts)))
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
@@ -464,41 +468,67 @@ def collect_non_protein_lr_rows(
 
 
 def _protein_ligand_id(gene_symbol: str) -> str:
-    return f"lig_protein_{_safe_key(gene_symbol)}"
+    return _build_safe_id("lig_protein", gene_symbol)
 
 
 def _non_protein_ligand_id(row: dict[str, str]) -> str:
-    return (
-        "lig_nonprotein_"
-        f"{_safe_key(row['ligand_name'])}_"
-        f"{_safe_key(row['proxy_gene_symbol'])}_"
-        f"{_safe_key(row['chebi_id'])}"
+    return _build_safe_id(
+        "lig_nonprotein",
+        row["ligand_name"],
+        row["proxy_gene_symbol"],
+        row["chebi_id"],
     )
 
 
 def _receptor_id(gene_symbol: str) -> str:
-    return f"rec_{_safe_key(gene_symbol)}"
+    return _build_safe_id("rec", gene_symbol)
 
 
 def _cell_receptor_id(cell_type_id: str, gene_symbol: str) -> str:
-    return f"cellrec_{_safe_key(cell_type_id)}_{_safe_key(gene_symbol)}"
+    return _build_safe_id("cellrec", cell_type_id, gene_symbol)
 
 
 def _protein_pair_id(row: dict[str, str]) -> str:
-    return f"lr_protein_{_safe_key(row['pair_key'])}"
+    return _build_safe_id("lr_protein", row["pair_key"])
 
 
 def _non_protein_pair_id(row: dict[str, str]) -> str:
-    key = f"{row['ligand_name']}|{row['proxy_gene_symbol']}|{row['chebi_id']}|{row['receptor_gene']}"
-    return f"lr_nonprotein_{_safe_key(key)}"
+    return _build_safe_id(
+        "lr_nonprotein",
+        row["ligand_name"],
+        row["proxy_gene_symbol"],
+        row["chebi_id"],
+        row["receptor_gene"],
+    )
 
 
-def _empty_ligand_row() -> dict[str, str]:
-    return {column: "" for column in LIGAND_COLUMNS}
+def _blank_row(columns: list[str], **values: str) -> dict[str, str]:
+    # 统一从空模板行起步，减少散落的补空字段代码。
+    row = {column: "" for column in columns}
+    row.update(values)
+    return row
 
 
-def _empty_evidence_row() -> dict[str, str]:
-    return {column: "" for column in LR_SOURCE_EVIDENCE_COLUMNS}
+def _protein_ligand_source_fields(row: dict[str, str]) -> dict[str, str]:
+    source_dbs: list[str] = []
+    source_ids: list[str] = []
+    pmids: list[str] = []
+    if row["connectome_id"]:
+        source_dbs.append("ConnectomeDB2025")
+        source_ids.append(row["connectome_id"])
+        pmids.append(row["connectome_pmids"])
+    if row["in_old_labels"] == "True":
+        source_dbs.append("legacy_labels")
+        source_ids.append(row["pair_key"])
+        pmids.append(row["old_label_evidence"])
+    if row["in_cellphonedb_simple"] == "True":
+        source_dbs.append("CellPhoneDB")
+        source_ids.append(row["cellphonedb_interaction_ids"])
+    return {
+        "source_db": _merge_values(*source_dbs),
+        "source_id": _merge_values(*source_ids),
+        "pmid": _merge_values(*pmids),
+    }
 
 
 def _merge_ligand_rows(current: dict[str, str], incoming: dict[str, str]) -> dict[str, str]:
@@ -525,6 +555,54 @@ def _merge_ligand_rows(current: dict[str, str], incoming: dict[str, str]) -> dic
     return merged
 
 
+def _upsert_ligand_row(
+    ligands: dict[str, dict[str, str]],
+    incoming: dict[str, str],
+) -> None:
+    ligand_id = incoming["ligand_id"]
+    current = ligands.get(ligand_id)
+    ligands[ligand_id] = _merge_ligand_rows(current, incoming) if current is not None else incoming
+
+
+def _build_lr_pair_row(*, lr_pair_id: str, ligand_id: str, receptor_gene: str) -> dict[str, str]:
+    return {
+        "lr_pair_id": lr_pair_id,
+        "ligand_id": ligand_id,
+        "receptor_id": _receptor_id(receptor_gene),
+    }
+
+
+def _build_evidence_row(
+    *,
+    evidence_id: str,
+    ligand_id: str,
+    receptor_id: str,
+    lr_pair_id: str,
+    source_db: str,
+    source_id: str = "",
+    pmid: str = "",
+) -> dict[str, str]:
+    return _blank_row(
+        LR_SOURCE_EVIDENCE_COLUMNS,
+        lr_source_evidence_id=evidence_id,
+        ligand_id=ligand_id,
+        receptor_id=receptor_id,
+        lr_pair_id=lr_pair_id,
+        source_db=source_db,
+        source_id=source_id,
+        pmid=pmid,
+    )
+
+
+def _source_feature_flags(sources: set[str]) -> dict[str, str]:
+    # 配体节点与受体节点复用同一套来源特征。
+    return {
+        "feat_source_connectome": _as_bool_str("ConnectomeDB2025" in sources),
+        "feat_source_legacy": _as_bool_str("legacy_labels" in sources),
+        "feat_source_cellphonedb": _as_bool_str("CellPhoneDB" in sources),
+    }
+
+
 def _build_ligands(
     protein_rows: list[dict[str, str]],
     non_protein_rows: list[dict[str, str]],
@@ -532,60 +610,31 @@ def _build_ligands(
     ligands: dict[str, dict[str, str]] = {}
 
     for row in protein_rows:
-        ligand_id = _protein_ligand_id(row["ligand_gene"])
-        source_dbs: list[str] = []
-        source_ids: list[str] = []
-        pmids: list[str] = []
-        if row["connectome_id"]:
-            source_dbs.append("ConnectomeDB2025")
-            source_ids.append(row["connectome_id"])
-            pmids.append(row["connectome_pmids"])
-        if row["in_old_labels"] == "True":
-            source_dbs.append("legacy_labels")
-            source_ids.append(row["pair_key"])
-            pmids.append(row["old_label_evidence"])
-        if row["in_cellphonedb_simple"] == "True":
-            source_dbs.append("CellPhoneDB")
-            source_ids.append(row["cellphonedb_interaction_ids"])
-
-        incoming = _empty_ligand_row()
-        incoming.update(
-            {
-                "ligand_id": ligand_id,
-                "ligand_type": "protein",
-                "name": row["ligand_gene"],
-                "source_db": _merge_values(*source_dbs),
-                "source_id": _merge_values(*source_ids),
-                "pmid": _merge_values(*pmids),
-                "gene_symbol": row["ligand_gene"],
-            }
+        incoming = _blank_row(
+            LIGAND_COLUMNS,
+            ligand_id=_protein_ligand_id(row["ligand_gene"]),
+            ligand_type="protein",
+            name=row["ligand_gene"],
+            gene_symbol=row["ligand_gene"],
+            **_protein_ligand_source_fields(row),
         )
-        if ligand_id in ligands:
-            ligands[ligand_id] = _merge_ligand_rows(ligands[ligand_id], incoming)
-        else:
-            ligands[ligand_id] = incoming
+        _upsert_ligand_row(ligands, incoming)
 
     for row in non_protein_rows:
-        ligand_id = _non_protein_ligand_id(row)
-        incoming = _empty_ligand_row()
-        incoming.update(
-            {
-                "ligand_id": ligand_id,
-                "ligand_type": "non_protein",
-                "name": row["ligand_name"],
-                "source_db": "CellPhoneDB",
-                "source_id": row["cellphonedb_ligand_multidata_id"],
-                "raw_ligand_name": row["raw_ligand_name"],
-                "proxy_gene_symbol": row["proxy_gene_symbol"],
-                "chebi_id": row["chebi_id"],
-                "ligand_type_guess": row["ligand_type_guess"],
-                "molecule_class": row["molecule_class"],
-            }
+        incoming = _blank_row(
+            LIGAND_COLUMNS,
+            ligand_id=_non_protein_ligand_id(row),
+            ligand_type="non_protein",
+            name=row["ligand_name"],
+            source_db="CellPhoneDB",
+            source_id=row["cellphonedb_ligand_multidata_id"],
+            raw_ligand_name=row["raw_ligand_name"],
+            proxy_gene_symbol=row["proxy_gene_symbol"],
+            chebi_id=row["chebi_id"],
+            ligand_type_guess=row["ligand_type_guess"],
+            molecule_class=row["molecule_class"],
         )
-        if ligand_id in ligands:
-            ligands[ligand_id] = _merge_ligand_rows(ligands[ligand_id], incoming)
-        else:
-            ligands[ligand_id] = incoming
+        _upsert_ligand_row(ligands, incoming)
 
     return sorted(ligands.values(), key=lambda row: row["ligand_id"])
 
@@ -612,23 +661,22 @@ def _build_lr_pairs(
     protein_rows: list[dict[str, str]],
     non_protein_rows: list[dict[str, str]],
 ) -> list[dict[str, str]]:
-    rows: list[dict[str, str]] = []
-    for row in protein_rows:
-        rows.append(
-            {
-                "lr_pair_id": _protein_pair_id(row),
-                "ligand_id": _protein_ligand_id(row["ligand_gene"]),
-                "receptor_id": _receptor_id(row["receptor_gene"]),
-            }
+    rows = [
+        _build_lr_pair_row(
+            lr_pair_id=_protein_pair_id(row),
+            ligand_id=_protein_ligand_id(row["ligand_gene"]),
+            receptor_gene=row["receptor_gene"],
         )
-    for row in non_protein_rows:
-        rows.append(
-            {
-                "lr_pair_id": _non_protein_pair_id(row),
-                "ligand_id": _non_protein_ligand_id(row),
-                "receptor_id": _receptor_id(row["receptor_gene"]),
-            }
+        for row in protein_rows
+    ]
+    rows.extend(
+        _build_lr_pair_row(
+            lr_pair_id=_non_protein_pair_id(row),
+            ligand_id=_non_protein_ligand_id(row),
+            receptor_gene=row["receptor_gene"],
         )
+        for row in non_protein_rows
+    )
     return sorted(rows, key=lambda row: row["lr_pair_id"])
 
 
@@ -642,54 +690,47 @@ def _build_evidence_rows(
         receptor_id = _receptor_id(row["receptor_gene"])
         lr_pair_id = _protein_pair_id(row)
         if row["connectome_id"]:
-            evidence = _empty_evidence_row()
-            evidence.update(
-                {
-                    "lr_source_evidence_id": _hashed_id("eve", "connectome", row["pair_key"], row["connectome_id"]),
-                    "ligand_id": ligand_id,
-                    "receptor_id": receptor_id,
-                    "lr_pair_id": lr_pair_id,
-                    "source_db": "ConnectomeDB2025",
-                    "source_id": row["connectome_id"],
-                    "pmid": row["connectome_pmids"],
-                }
+            evidence_rows.append(
+                _build_evidence_row(
+                    evidence_id=_hashed_id("eve", "connectome", row["pair_key"], row["connectome_id"]),
+                    ligand_id=ligand_id,
+                    receptor_id=receptor_id,
+                    lr_pair_id=lr_pair_id,
+                    source_db="ConnectomeDB2025",
+                    source_id=row["connectome_id"],
+                    pmid=row["connectome_pmids"],
+                )
             )
-            evidence_rows.append(evidence)
         if row["in_old_labels"] == "True":
-            evidence = _empty_evidence_row()
-            evidence.update(
-                {
-                    "lr_source_evidence_id": _hashed_id("eve", "legacy", row["pair_key"]),
-                    "ligand_id": ligand_id,
-                    "receptor_id": receptor_id,
-                    "lr_pair_id": lr_pair_id,
-                    "source_db": "legacy_labels",
-                    "source_id": row["pair_key"],
-                    "pmid": row["old_label_evidence"],
-                }
+            evidence_rows.append(
+                _build_evidence_row(
+                    evidence_id=_hashed_id("eve", "legacy", row["pair_key"]),
+                    ligand_id=ligand_id,
+                    receptor_id=receptor_id,
+                    lr_pair_id=lr_pair_id,
+                    source_db="legacy_labels",
+                    source_id=row["pair_key"],
+                    pmid=row["old_label_evidence"],
+                )
             )
-            evidence_rows.append(evidence)
         if row["in_cellphonedb_simple"] == "True":
-            evidence = _empty_evidence_row()
-            evidence.update(
-                {
-                    "lr_source_evidence_id": _hashed_id(
+            evidence_rows.append(
+                _build_evidence_row(
+                    evidence_id=_hashed_id(
                         "eve", "cellphonedb", row["pair_key"], row["cellphonedb_interaction_ids"]
                     ),
-                    "ligand_id": ligand_id,
-                    "receptor_id": receptor_id,
-                    "lr_pair_id": lr_pair_id,
-                    "source_db": "CellPhoneDB",
-                    "source_id": row["cellphonedb_interaction_ids"],
-                }
+                    ligand_id=ligand_id,
+                    receptor_id=receptor_id,
+                    lr_pair_id=lr_pair_id,
+                    source_db="CellPhoneDB",
+                    source_id=row["cellphonedb_interaction_ids"],
+                )
             )
-            evidence_rows.append(evidence)
 
     for row in non_protein_rows:
-        evidence = _empty_evidence_row()
-        evidence.update(
-            {
-                "lr_source_evidence_id": _hashed_id(
+        evidence_rows.append(
+            _build_evidence_row(
+                evidence_id=_hashed_id(
                     "eve",
                     "cellphonedb_nonprotein",
                     row["ligand_name"],
@@ -697,14 +738,13 @@ def _build_evidence_rows(
                     row["chebi_id"],
                     row["receptor_gene"],
                 ),
-                "ligand_id": _non_protein_ligand_id(row),
-                "receptor_id": _receptor_id(row["receptor_gene"]),
-                "lr_pair_id": _non_protein_pair_id(row),
-                "source_db": "CellPhoneDB",
-                "source_id": row["cellphonedb_interaction_ids"],
-            }
+                ligand_id=_non_protein_ligand_id(row),
+                receptor_id=_receptor_id(row["receptor_gene"]),
+                lr_pair_id=_non_protein_pair_id(row),
+                source_db="CellPhoneDB",
+                source_id=row["cellphonedb_interaction_ids"],
+            )
         )
-        evidence_rows.append(evidence)
     return sorted(evidence_rows, key=lambda row: row["lr_source_evidence_id"])
 
 
@@ -747,9 +787,8 @@ def build_processed_tables(
     non_protein_rows = collect_non_protein_lr_rows(cellphonedb_dir=cellphonedb_dir)
     selected_protein_rows = protein_rows
     if include_protein_priorities is not None:
-        selected_protein_rows = [
-            row for row in protein_rows if row["priority"] in set(include_protein_priorities)
-        ]
+        selected_priorities = set(include_protein_priorities)
+        selected_protein_rows = [row for row in protein_rows if row["priority"] in selected_priorities]
 
     organs = _build_organs()
     cell_types = _build_cell_types()
@@ -759,16 +798,18 @@ def build_processed_tables(
     lr_pairs = _build_lr_pairs(selected_protein_rows, non_protein_rows)
     evidence_rows = _build_evidence_rows(selected_protein_rows, non_protein_rows)
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    _write_csv(output_dir / "organs.csv", organs, ORGAN_COLUMNS)
-    _write_csv(output_dir / "cell_types.csv", cell_types, CELL_TYPE_COLUMNS)
-    _write_csv(output_dir / "ligands.csv", ligands, LIGAND_COLUMNS)
-    _write_csv(output_dir / "receptors.csv", receptors, RECEPTOR_COLUMNS)
-    _write_csv(output_dir / "cell_receptors.csv", cell_receptors, CELL_RECEPTOR_COLUMNS)
-    _write_csv(output_dir / "lr_pairs.csv", lr_pairs, LR_PAIR_COLUMNS)
-    _write_csv(output_dir / "lr_source_evidence.csv", evidence_rows, LR_SOURCE_EVIDENCE_COLUMNS)
-    _write_csv(output_dir / "vesicles.csv", [], VESICLE_COLUMNS)
-    _write_csv(output_dir / "vesicle_ligands.csv", [], VESICLE_LIGAND_COLUMNS)
+    for filename, rows, columns in (
+        ("organs.csv", organs, ORGAN_COLUMNS),
+        ("cell_types.csv", cell_types, CELL_TYPE_COLUMNS),
+        ("ligands.csv", ligands, LIGAND_COLUMNS),
+        ("receptors.csv", receptors, RECEPTOR_COLUMNS),
+        ("cell_receptors.csv", cell_receptors, CELL_RECEPTOR_COLUMNS),
+        ("lr_pairs.csv", lr_pairs, LR_PAIR_COLUMNS),
+        ("lr_source_evidence.csv", evidence_rows, LR_SOURCE_EVIDENCE_COLUMNS),
+        ("vesicles.csv", [], VESICLE_COLUMNS),
+        ("vesicle_ligands.csv", [], VESICLE_LIGAND_COLUMNS),
+    ):
+        _write_csv(output_dir / filename, rows, columns)
 
     ligand_type_counts = Counter(row["ligand_type"] for row in ligands)
     protein_priority_counts = Counter(row["priority"] for row in protein_rows)
@@ -820,9 +861,7 @@ def _build_ligand_nodes(
                 "feat_has_gene_symbol": _as_bool_str(bool(ligand["gene_symbol"])),
                 "feat_has_chebi_id": _as_bool_str(bool(ligand["chebi_id"])),
                 "feat_has_proxy_gene_symbol": _as_bool_str(bool(ligand["proxy_gene_symbol"])),
-                "feat_source_connectome": _as_bool_str("ConnectomeDB2025" in sources),
-                "feat_source_legacy": _as_bool_str("legacy_labels" in sources),
-                "feat_source_cellphonedb": _as_bool_str("CellPhoneDB" in sources),
+                **_source_feature_flags(sources),
                 "feat_out_degree": str(ligand_degree.get(ligand["ligand_id"], 0)),
             }
         )
@@ -855,9 +894,7 @@ def _build_receptor_nodes(
                 "feat_in_degree_non_protein": str(non_protein_degree),
                 "feat_has_protein_edges": _as_bool_str(protein_degree > 0),
                 "feat_has_non_protein_edges": _as_bool_str(non_protein_degree > 0),
-                "feat_source_connectome": _as_bool_str("ConnectomeDB2025" in sources),
-                "feat_source_legacy": _as_bool_str("legacy_labels" in sources),
-                "feat_source_cellphonedb": _as_bool_str("CellPhoneDB" in sources),
+                **_source_feature_flags(sources),
             }
         )
     return rows
@@ -919,14 +956,16 @@ def build_gnn_tables(
         for row in lr_pairs
     ]
 
-    output_dir.mkdir(parents=True, exist_ok=True)
     for obsolete_name in ("nodes.csv", "positive_edges.csv"):
         obsolete_path = output_dir / obsolete_name
         if obsolete_path.exists():
             obsolete_path.unlink()
-    _write_csv(output_dir / "ligand_nodes.csv", ligand_nodes, LIGAND_NODE_COLUMNS)
-    _write_csv(output_dir / "receptor_nodes.csv", receptor_nodes, RECEPTOR_NODE_COLUMNS)
-    _write_csv(output_dir / "lr_edges.csv", lr_edges, LR_EDGE_COLUMNS)
+    for filename, rows, columns in (
+        ("ligand_nodes.csv", ligand_nodes, LIGAND_NODE_COLUMNS),
+        ("receptor_nodes.csv", receptor_nodes, RECEPTOR_NODE_COLUMNS),
+        ("lr_edges.csv", lr_edges, LR_EDGE_COLUMNS),
+    ):
+        _write_csv(output_dir / filename, rows, columns)
 
     summary = {
         "node_tables": {
@@ -992,7 +1031,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--include-protein-priorities",
         default="",
-        help="Optional comma-separated protein priority filter. Default keeps all protein pairs.",
+        help="可选的蛋白优先级过滤器，使用逗号分隔；默认保留全部蛋白配对。",
     )
     return parser
 

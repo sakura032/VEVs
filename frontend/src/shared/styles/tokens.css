@@ -1,60 +1,55 @@
 :root {
-  --font-sans: Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
 
-  --bg-canvas: #f5f7fa;
-  --bg-panel: #ffffff;
-  --bg-subtle: #eef2f7;
-  --bg-scene: #f1f4f9;
+  --bg-canvas: #eef3f7;
+  --bg-panel: rgba(255, 255, 255, 0.9);
+  --bg-subtle: #f6f9fc;
+  --bg-scene: #07111b;
 
-  --border-default: #d8e0ea;
-  --border-strong: #c1ccd9;
+  --border-default: rgba(162, 179, 194, 0.34);
+  --border-strong: rgba(104, 127, 147, 0.42);
 
-  --text-primary: #16202a;
-  --text-secondary: #4c5b6a;
-  --text-muted: #738396;
+  --text-primary: #10202f;
+  --text-secondary: #4f6171;
+  --text-muted: #718497;
 
-  --accent-blue: #2f6fed;
-  --accent-cyan: #28b7c8;
-  --accent-receptor: #4f6d8a;
-  --accent-ligand: #2a927a;
-  --accent-water: #5f7fa0;
-  --accent-unresolved: #c84b31;
-  --accent-selected: #2e8b57;
+  --accent-blue: #0c6bcf;
+  --accent-cyan: #1198a4;
+  --accent-ligand: #0f8d74;
+  --accent-receptor: #315f88;
+  --accent-warm: #d8841c;
+  --accent-danger: #c44636;
+  --accent-selected: #13795b;
 
-  --element-carbon: #6f7e8e;
-  --element-nitrogen: #2f6fed;
-  --element-oxygen: #c84b31;
-  --element-sulfur: #c99000;
-  --element-phosphorus: #ad6f17;
-  --element-hydrogen: #d7dee8;
-  --element-metal: #9b6ad4;
+  --status-success: #13795b;
+  --status-warning: #b9770e;
+  --status-danger: #c44636;
+  --status-info: #0c6bcf;
+  --status-reserved: #596f82;
 
-  --status-success: #2e8b57;
-  --status-warning: #c99000;
-  --status-danger: #c84b31;
-  --status-info: #2f6fed;
-  --status-reserved: #6f7e8e;
-
-  --space-xs: 4px;
-  --space-sm: 8px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
-  --space-xxl: 40px;
+  --space-2xl: 44px;
+  --space-3xl: 60px;
 
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 24px;
+  --radius-control: 14px;
   --radius-pill: 999px;
 
-  --shadow-panel: 0 6px 16px rgba(22, 32, 42, 0.06);
+  --shadow-panel: 0 18px 38px rgba(13, 31, 47, 0.08);
+  --shadow-floating: 0 28px 70px rgba(11, 28, 43, 0.14);
 
-  --line-tight: 1.25;
-  --line-base: 1.45;
+  --line-tight: 1.2;
+  --line-base: 1.65;
 
-  --page-title-size: 28px;
-  --section-title-size: 18px;
-  --card-title-size: 15px;
+  --page-title-size: clamp(28px, 3vw, 42px);
+  --section-title-size: 20px;
+  --card-title-size: 16px;
   --body-size: 14px;
   --caption-size: 12px;
 }

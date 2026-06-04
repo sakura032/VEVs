@@ -2,69 +2,64 @@
 
 ## Overview
 
-当前前端已经从旧的囊泡浏览器收敛为一个稳定空壳。
+当前前端已经整理为统一工作台，包含三个业务入口：
 
-现状：
+- `项目总览`
+- `LR-GNN 主线分析`
+- `全囊泡结构浏览`
 
-- 只有一个保留路由：`Workspace`
-- 不再读取 `frontend/visualization/vesicle/` 下的历史数据集
-- 不再保留 `.gro` / `.top` 解析与囊泡专属渲染链路
-- 后续新的配体-受体页面应以独立 feature 方式接入
+实现上采用 `app -> features -> shared -> lib` 的分层方式，避免再引入无意义的页面转发壳，同时保留按业务模块闭合的组织方式。
 
 ## Source Layout
 
 ```text
 frontend/src/
   app/
-    App.jsx
     AppShell.jsx
-    providers.jsx
     routes.js
-  pages/
-    WorkspacePage.jsx
   features/
-    workspace/
+    lr-gnn-demo/
+      components/
+      hooks/
+      services/
+    vesicle-explorer/
       components/
       constants/
+      hooks/
+      services/
+      utils/
+    workspace/
+      components/
+      hooks/
+      services/
   shared/
     components/
       common/
       layout/
     styles/
   lib/
+    api/
     loaders/
 ```
 
 ## Boundary Rules
 
 - `app/`
-  - 应用壳、路由和全局装配
-- `pages/`
-  - 路由级页面装配
-  - 只负责把 feature 挂到路由上
+  - 只负责应用壳和路由挂载
 - `features/`
-  - 按业务模块闭合组织组件、hooks、services、constants、utils
-  - 当前只保留 `workspace/` 占位模块
+  - 每个业务模块自带组件、hooks、services、utils
+  - 优先直接挂 feature 主组件，不额外增加空页面转发层
 - `shared/`
-  - 跨 feature 复用的通用 UI 和样式
+  - 仅保留跨模块复用的 UI 和样式
 - `lib/`
-  - 通用 loader 和底层工具
-  - 不能带业务语义
+  - 保留通用 API 封装和底层加载工具
+  - 不承载页面级业务逻辑
 
-## Current Route Policy
+## Route Policy
 
-当前工作区页面承担三件事：
+新增业务入口时遵循以下顺序：
 
-- 说明旧囊泡前端已经退场
-- 展示未来 LR 模块的接入位置
-- 作为后续新页面落地前的稳定入口
-
-## Next Feature Insertion Rule
-
-新增配体-受体业务页时按这个顺序接入：
-
-1. 新建 `features/ligand-receptor/`
-2. 把组件、hooks、services、constants、utils 都关在该 feature 内
-3. 在 `pages/` 增加薄页面装配层
-4. 在 `app/routes.js` 挂新路由
-5. 只有真正跨模块复用的能力，才提升到 `shared/` 或 `lib/`
+1. 在对应 `features/` 下闭合组织模块代码
+2. 仅在确有必要时补充共享组件或底层工具
+3. 直接在 `app/routes.js` 挂路由
+4. 避免增加只做转发的页面文件

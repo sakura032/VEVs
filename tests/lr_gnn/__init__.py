@@ -1,1 +1,1 @@
-"""LR-GNN tests package."""
+"""LR-GNN 测试包。"""
